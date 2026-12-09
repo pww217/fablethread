@@ -119,7 +119,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "faker", specifier = "==40.65.0" },
+    { name = "faker", specifier = "==40.66.0" },
     { name = "fastapi", specifier = "==0.165.0" },
     { name = "httpx", specifier = "==0.29.0" },
     { name = "jinja2", specifier = "==3.1.6" },
@@ -147,14 +147,14 @@ dev = [
 
 [[package]]
 name = "faker"
-version = "40.65.0"
+version = "40.66.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/07/0e9507229035fe9dc2d3b1ebd6f1c9a9dc99f138a4b5eba8f248452036bf/faker-40.65.0.tar.gz", hash = "sha256:134578cb9c24750f9ffb93d4410bfe835b7e96837fd0b72d19b4bb3d2b27c332", size = 2042912, upload-time = "2026-12-02T17:58:21.227Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/53/d3c63252dd239a61f452263d323eeca4b09259fcb35d9b7fb909af0cf458/faker-40.66.0.tar.gz", hash = "sha256:7116da4859c2299e4ace71951abb7812a50b6c854d105c5b0054d3502e5a99d0", size = 2042978, upload-time = "2026-12-02T18:01:37.411Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/32/455618a49b09883416cb1225c9eb3fe9bbb796f10effb73eeae584b06396/faker-40.65.0-py3-none-any.whl", hash = "sha256:734ce17186d76305e1253cdb48bc78bffa3651b9af3fbcd9692ce2e762914488", size = 2075167, upload-time = "2026-12-02T17:58:19.501Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/bb/c9f8aec4cd0a28518cd6b330b06f78ce6d9afb4c288d03982039341e9185/faker-40.66.0-py3-none-any.whl", hash = "sha256:9b792d37a3e3d04cf452076bcd7b5b3bf7bf8b02f47693f921831480f99f996e", size = 2075093, upload-time = "2026-12-02T18:01:35.579Z" },
 ]
 
 [[package]]
