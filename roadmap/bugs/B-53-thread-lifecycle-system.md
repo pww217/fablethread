@@ -5,7 +5,7 @@ urgency: 1
 size: large
 created: 2026-07-19
 completed: 2026-07-20
-ticket_id: B-50
+ticket_id: B-53
 labels: [threads, sanitizer, state]
 design:
 plan:
@@ -87,3 +87,7 @@ Impact: The 13-turn maximum urgency window is enforced by the sanitizer, not by 
 - CONSOLIDATED-REPORT.md §1, §3, §4, §9, §12, §13
 - validation-C-results.md (C1, C2, C3, C4, C5)
 - `ccya/engine/thread_sanitizer.py`, `ccya/engine/turn_state.py`, `ccya/engine/_apply.py`, `ccya/engine/seed.py`, `ccya/prompts/sanitize_thread.j2`, `ccya/prompts/record_system.j2`
+
+---
+
+> **Audit note (2026-12-10):** this done ticket carried a ticket_id in frontmatter but no ID in its filename, so ID scans never saw it and the id was reassigned to a newer ticket; renumbered to B-53 here. See roadmap/bugs/B-50 and B-51 for the tickets that held these ids.

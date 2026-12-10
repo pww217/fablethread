@@ -4,7 +4,7 @@ status: done
 urgency: 2
 size: medium
 created: 2026-07-19
-ticket_id: B-51
+ticket_id: B-54
 labels: [pacing, convergence, smoothing]
 design:
 plan:
@@ -123,3 +123,7 @@ Files changed:
 - `ccya/engine/_pacing.py:212-324` — `_compute_scene_phase()` with all phase transitions
 - `ccya/engine/_pacing.py:157-197` — `_compute_pacing_context()` with convergence hard gate
 - `roadmap/improvements/convergence-formula-phase-transitions.md` — I-42 findings
+
+---
+
+> **Audit note (2026-12-10):** this done ticket carried a ticket_id in frontmatter but no ID in its filename, so ID scans never saw it and the id was reassigned to a newer ticket; renumbered to B-54 here. See roadmap/bugs/B-50 and B-51 for the tickets that held these ids.

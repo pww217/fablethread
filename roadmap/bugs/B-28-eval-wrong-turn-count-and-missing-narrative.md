@@ -54,7 +54,7 @@ The turn number counter is incrementing by 2 per player turn instead of 1. This 
 This is NOT how it always worked. The regression was introduced between the last working eval and now. Likely candidates:
 
 1. **`2aa46cc` I-23/I-24: Engine core tech debt consolidation** — moved `_start_turn`/`_signal_turn_done` to lazy import inside `run_turn()`
-2. **`6ccc8b6` I-19: Extract phased subroutines from monolithic run_turn** — restructured turn pipeline into subroutines
+2. **`6ccc8b6` I-19: Extract phased subroutines from monolithic run_turn** (ticket renumbered to I-47 in the 2026-12-10 audit; the commit message still says I-19) — restructured turn pipeline into subroutines
 3. **`b8363ba` I-17: WorldState model migration** — immutable state mutations via typed methods
 
 The turn number doubling suggests `state.set_turn()` is being called twice:

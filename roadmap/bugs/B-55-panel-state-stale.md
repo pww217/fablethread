@@ -4,7 +4,7 @@ status: done
 urgency: 2
 size: medium
 created: 2026-07-11
-ticket_id: B-43
+ticket_id: B-55
 labels: [ui, state-sync, present-nearby]
 design:
 plan: plans/B-43-panel-state-stale.md
@@ -105,3 +105,7 @@ world_done (game.js:903)
 1. **Remove** the HTMX re-fetch in the arc `panel_update` handler (`game.js:982`). Let the HTMX re-render happen only from server-triggered events, not from JS during extraction.
 2. **Add** a `/panels/state-left` re-fetch in the `world_done` handler (`game.js:903`) to ensure the left panel reflects post-async-window state.
 3. Optionally: Re-count NPC presence in the scene panel after `turn_complete` using the `state_snapshot` from `result.state` (which already has the correct post-apply state) instead of relying on panel_update events.
+
+---
+
+> **Audit note (2026-12-10):** this done ticket carried a ticket_id in frontmatter but no ID in its filename, so ID scans never saw it and the id was reassigned to a newer ticket; renumbered to B-55 here. See roadmap/bugs/B-50 and B-51 for the tickets that held these ids.

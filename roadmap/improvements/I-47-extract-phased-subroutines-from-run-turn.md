@@ -5,7 +5,7 @@ type: improvement
 urgency: 2
 size: large
 created: 2026-06-29
-ticket_id: I-19
+ticket_id: I-47
 labels: [engine, refactoring]
 plan: plans/completed/I-19-extract-phased-subroutines.md
 pr:
@@ -52,3 +52,7 @@ Each subroutine takes `TurnContext`, returns updated context or results. Clear p
 
 - I-17 #4 (`dict[str, Any]` state) makes this harder — phase boundaries are unclear because state is untyped. I-17 #4 will clarify what each phase actually needs.
 - I-17 #12 (event logging scattered) overlaps — `_persist_turn` extraction could be part of `_async_cleanup_phase`.
+
+---
+
+> **Audit note (2026-12-10):** renumbered from I-19 to I-47 to resolve a ticket-ID collision with the open I-19 (seed threads never surfacing). Commit 6ccc8b6 and older docs still carry the old I-19 label for this work.

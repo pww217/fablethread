@@ -4,7 +4,7 @@ status: done
 urgency: 1
 size: medium
 created: 2026-07-12
-ticket_id: B-44
+ticket_id: B-52
 labels: [frontend, bug, F-35-blocker]
 design: ../../docs/design/turn-progress-cards-design.md
 plan: ../../plans/completed/frontend/turn-progress-cards-plan.md
@@ -38,3 +38,7 @@ Resolved. The original turn progress cards implementation was broken; the UI has
 ## Priority
 
 **P1 — Viewed Per Turn.** Resolved.
+
+---
+
+> **Audit note (2026-12-10):** renumbered from B-44 to B-52 to resolve a ticket-ID collision with B-44 (persona removal overreach); filename also corrected out of the F-35 namespace (F-35 is the open world-step feature). Release notes and done.md history still carry the old B-44 label for this item.
