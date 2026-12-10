@@ -130,3 +130,66 @@ The document needs to stop being a manifesto and start being a spec. Five additi
 | A8 | This is a product spec | vision + criteria + deliberate gaps | **It's a manifesto** — no scope, no MVP, no measurement |
 
 ---
+
+## Part 3 — Second pass: review of the restructured v3
+
+> Commissioned by the owner ("review it a second time"). Same stance, fresh eyes: the question is no longer "is v2 a manifesto?" but "did v3 actually become a spec, or did it relocate the flaws and add a few of its own?" Verdict up front: **v3 is a real improvement and the right shape — but it cured vagueness in some places by substituting false precision, and it repeats the original sequencing sin at a smaller scale.** Both are fixable; both are fixed in the v3.1 flesh-out (§3 below).
+
+### 3.1 What v3 genuinely fixed (credit where due)
+
+A second pass that only finds faults is worthless. These are real improvements:
+
+- **The circular diagnosis is broken.** §2.4 now presents H1 (shape) / H2 (model) / H3 (tradeoff balance) as *competing* explanations and gates the systems critique on R4 weighting them. This is the single most important fix and it is the right instinct.
+- **The criteria have rulers.** Measure / instrument / rater / pass bar / leading indicator on every criterion, plus deterministic-vs-subjective typing, is a large step up from v2's moods. C-6's rebuild from an unfalsifiable test to *voice-fit* is exactly right.
+- **The vision is finally priced.** §5 is the strongest new section — it is the honest "what does this cost against the fixed frame" the vision never had, and it names the expensive parts ("reacts to itself" scoped to ambient events; model-dependent consistency deferred to R4).
+- **Scope is bounded.** §6's MVP + non-goals + "the MVP is a test, not a feature" is precisely the discipline the build/break history lacked.
+- **Leading indicators exist on paper.** §7's map with an honest "exists? / needs-building" column is good discipline, and the principle "prefer deterministic over subjective" is correct.
+- **The marking discipline ([DECIDED] vs [PROPOSAL]) is a real honesty upgrade** about what is settled vs. what is the agent's recommendation.
+
+### 3.2 What the second pass finds (new and remaining)
+
+Ordered by severity.
+
+**S1 · False precision — the rulers replaced vagueness with invented numbers, which is subtler but not better.** Several pass bars are fabricated and presented with the confidence of measurement:
+- C-2 "≥80% of dramatic actions produce a trace within 2 turns" — where does 80% come from? Nowhere. It is a guess wearing a number.
+- C-8 "hook presence ≥90%" and C-6 "mean voice-fit ≥4/5" — same problem.
+- C-1 "recurrence rate trending up session-over-session" — with n=1 and two or three sessions, a "trend" is noise. This bar cannot meaningfully fail yet.
+
+The tension-index thresholds *are* flagged "[PROPOSAL — calibrate]," which proves the author knew better — but the flag was applied inconsistently. **A bar you cannot justify is a mood with a decimal point.** The fix is not to remove the numbers (a spec needs starting bars) but to mark every un-calibrated number as a proposal-to-calibrate, exactly as Appendix B already does. False precision is worse than honest vagueness because it *feels* rigorous and suppresses the question "how do we know?"
+
+**S2 · The MVP choice repeats the original sin at a smaller scale.** The first-pass flaw was "conclude before the evidence exists." §6.1 recommends "MVP = C-2 violence-trace" *now*, before R4 — yet §6.1 itself admits the choice "depends partly on R4" (option b: C-5 first "if R4 shows the model cannot hold names"). So the doc is again committing to a build order before the research that would inform it. It is a much smaller instance than v2's, but it is the same shape, and §6.3's "the MVP is a test to learn why traces fail" partly conflicts with §6.1's "pick the MVP now." The dependency between "run R4," "choose the MVP," and "ship the MVP" is never cleanly sequenced.
+
+**S3 · The R4 gate is declared but its trip-wires are fuzzy.** §2.4 says the critique is gated "until R4 has weighted H1 vs H2 vs H3," and §10.3 sketches an R4 method — but neither says **what specific R4 result flips the diagnosis.** What score on identity-consistency means "H2 wins, it's the model"? What result means "H1 wins, reshape the product"? A gate with no defined pass-condition is a vibe with a checkbox. The second pass cannot fully close this (it needs the R4 design), but the spec should at least state the *form* of the decision rule now, so the gate is real when R4 runs.
+
+**S4 · Marking discipline is broken in two places.** §0 establishes exactly two categories, [DECIDED] and [PROPOSAL]. Then:
+- §6.2 non-goals is tagged "**[DECIDED-ish; confirm]**" — a mushy third category that undermines the very discipline §0 just set up. Either it follows from D1/§1.2 (then it's [DECIDED]) or it needs a nod (then it's [PROPOSAL]).
+- The invented numbers in S1 are unflagged, while the tension-index numbers are flagged — inconsistent application of the same rule.
+
+**S5 · No aggregate definition of success.** There are eight per-criterion pass bars but no statement of what makes the *product* succeed. Eight criteria can each pass while the product still fails — e.g., every turn has a hook (C-8) but no one cares about anyone (C-1). A spec needs a north-star measure: "a session is a success when ___." Without it, the criteria are a checklist, not a goal.
+
+**S6 · The owner-abandonment mitigation is circular.** §8.1 says the cure for boredom is "the debrief catches drift early" — but a bored owner stops doing the debrief. The mitigation assumes the engagement it is trying to detect. Honest version: for a solo product, the only real mitigation is that the loop is compelling enough to not need one; the debrief helps only while the owner is still showing up.
+
+**S7 · The spec is drifting toward process-doc.** v2 was a manifesto; v3 risks over-correcting into a process document — §0 marking rules, tiered tiebreakers, four appendices, an open-questions register. This rigor is valuable, but a product spec's job is to tell you *what to build and why*, and the meta-structure is now competing for attention with the product. The flesh-out should add *substance* (close the gaps above) while trimming or compressing meta where it is redundant, so the cure (rigor) does not become the disease (verbosity).
+
+**S8 · §2.3 keeps a rule it has admitted is useless.** The "a minute is compelling when it advances at least one loop" rule is conceded to be "near-unfalsifiable... kept as a slogan, not a test." If it cannot fail, it should be cut, not kept-and-disclaimed. Hedging-and-keeping is weaker than committing or cutting.
+
+### 3.3 Verdict on v3
+
+v3 is **good enough to be the working spec**, and much better than v2. Its flaws are the flaws of a document that tried to become rigorous and, in places, reached for the *appearance* of rigor (invented numbers) or left a dependency fuzzy (R4↔MVP). None of these are structural; all are correctable without owner input except the genuinely-open proposals (tiebreakers, MVP pick, latency), which are already flagged for the owner.
+
+### 3.4 What the v3.1 flesh-out changes
+
+Applying the second pass, agent-decidable items only (owner-facing proposals stay open in Appendix D):
+
+1. **Fix S1/S4 (false precision):** mark every un-calibrated pass bar (C-2 80%, C-8 90%, C-6 ≥4/5, C-1 "trending up") as a proposal-to-calibrate, consistent with Appendix B. Add a short "calibration" note: these numbers are starting points to be set from the first real sessions, not truths.
+2. **Fix S2 (MVP sequencing):** restate §6 so the dependency is explicit — R4 informs the MVP *choice*, the MVP validates in-game, and the default recommendation is held as a *starting bias*, not a commitment. Make clear nothing is built until the owner picks (Q2) and R4 has run, OR the owner explicitly waives the wait.
+3. **Fix S3 (gate trip-wires):** state the *form* of the R4 decision rule now — a capability score per responsibility, with a pre-declared threshold above which a responsibility moves to the deterministic layer — so the gate has a pass-condition when R4 runs.
+4. **Fix S4 (marking):** replace "[DECIDED-ish; confirm]" with a clean tag.
+5. **Fix S5 (aggregate success):** add a north-star session-success definition near §3.
+6. **Fix S6 (circular mitigation):** restate the owner-abandonment risk honestly.
+7. **Fix S8 (useless rule):** cut the "advances at least one loop" slogan from §2.3.
+8. **Honour S7 (trim meta):** addressed by removing hedging and redundancy (items 1 and 7). Deliberately **no** aggressive deletion — the owner asked to "flesh it out," and cutting content to shorten the doc would work against that. The balance is substance up, hedging down.
+
+Items 1–8 are all minor/agent-decidable under D2 (docs, no mechanics). The owner-facing proposals (Q1–Q5) are left untouched in Appendix D.
+
+---

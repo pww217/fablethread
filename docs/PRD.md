@@ -1,6 +1,6 @@
 # Fablethread — Product Spec (PRD)
 
-> **Status:** v3 — restructured 2026-12-10 per the PM review (`docs/PRD-review.md`), owner-directed ("execute it"). Research (§10) not started. See §0 for how to read the marks.
+> **Status:** v3.1 — restructured 2026-12-10 per the PM review (`docs/PRD-review.md`), owner-directed ("execute it"); v3.1 applies the second-pass flesh-out (calibrated pass bars, explicit MVP sequencing, R4 gate trip-wires, aggregate success definition). Research (§10) not started. See §0 for how to read the marks; **Appendix D collects the open questions for the owner.**
 > **Date:** 2026-12-10 · **Branch:** `main` · **Author:** product (PM hand) + owner direction
 > **Purpose:** what we are building, for whom, what "good" means, what it costs, and what ships first — so every system we keep, fix, consolidate, or scrap is measured against the player, not against the engine.
 
@@ -94,9 +94,7 @@ Each want is tagged **[owner]** for the part the owner actually said (source: pi
 3. **The world loop** — *things happen without me, and react to what I did.* A world that moves on its own and remembers feels alive; a world that only reacts to the player feels like a carousel.
 4. **The rhythm loop** — *tension builds, releases, and rebuilds.* Calm → storm → calm gives the session an arc instead of a flat line.
 
-**Two known weaknesses, stated up front:**
-- **The loops cannot arbitrate their own conflicts.** Rhythm wants a storm; agency says the player is winning a calm scene (the F-07/E-6 case). The framework names the conflict but offers no rule for it. The tiebreaker lives in §3.9, not here.
-- **"A minute is compelling when it advances at least one loop" is near-unfalsifiable.** Under a generous reading almost any minute advances some loop, so the rule cannot fail and cannot guide a build decision. It is kept as a slogan, not a test. The real tests are the criteria in §3.
+**A known weakness, stated up front:** the loops cannot arbitrate their own conflicts. Rhythm wants a storm; agency says the player is winning a calm scene (the F-07/E-6 case). The framework names the conflict but offers no rule for it — the tiebreaker lives in §3.9, not here. (The loops are directional, not a per-minute test; the falsifiable tests are the criteria in §3.)
 
 ### 2.4 What currently breaks it (observations) — and three competing explanations
 
@@ -125,11 +123,13 @@ The observations below are specific, well-documented, and real. They come from i
 
 These are the bar. A criterion without a measurement is a mood, so each one below carries: **how it is measured, the instrument, the rater, the pass bar, and a leading indicator** you can check before the session ends. Criteria are split into **deterministic** (checkable from `events.jsonl`/`state.yaml` without a human) and **subjective** (owner-rated; valid for an n=1 product but protocolized in Appendix A to prevent drift).
 
+**Pass bars marked † are starting points to calibrate, not truths.** They are set from the first real sessions the same way Appendix B's tension thresholds are — the number is a placeholder for "roughly where we want to be," not a measurement. An uncalibrated bar is honest about being uncalibrated; a bare invented percentage is false precision.
+
 - **C-1 · Remembered cast.** At turn 20 the player can name 2–3 characters they care about and what each wants — and those characters appeared, recurred, and changed across the session.
   - *Measure:* post-session free recall (no name list shown) + NPC recurrence rate.
   - *Instrument:* debrief Q1 (Appendix A); deterministic recurrence = arrivals appearing in ≥2 scenes or with ≥2 interaction entries.
   - *Rater:* owner (recall); agent audit (recurrence).
-  - *Pass bar:* owner recalls ≥2 characters with a stated want; recurrence rate trending up session-over-session.
+  - *Pass bar:* owner recalls ≥2 characters with a stated want; recurrence rate trending up session-over-session. † (a "trend" needs several sessions to mean anything — treat as directional until then)
   - *Leading indicator:* recurrence rate per session (deterministic, from state).
   - *Type:* subjective + deterministic proxy.
 
@@ -137,7 +137,7 @@ These are the bar. A criterion without a measurement is a mood, so each one belo
   - *Measure:* for each flagged dramatic action, is there a traceable world change within 2 turns?
   - *Instrument:* `events.jsonl` + state-diff audit (deterministic: a state change traceable to the action); owner spot-check.
   - *Rater:* agent audit (primary); owner (spot-check).
-  - *Pass bar:* ≥80% of dramatic actions produce a trace within 2 turns.
+  - *Pass bar:* ≥80%† of dramatic actions produce a trace within 2 turns.
   - *Leading indicator:* trace latency (turns from action to first trace), per action class.
   - *Type:* deterministic (given the taxonomy).
 
@@ -153,7 +153,7 @@ These are the bar. A criterion without a measurement is a mood, so each one belo
   - *Measure:* owner states the current question at any turn ≥10 and rates tightening 1–5; deterministic proxy = active-thread focus continuity (does the live thread narrow, or scatter?).
   - *Instrument:* debrief Q2 (Appendix A); thread-focus continuity audit.
   - *Rater:* owner (question + rating); agent audit (continuity).
-  - *Pass bar:* owner states the question and rates convergence ≥3/5.
+  - *Pass bar:* owner states the question and rates convergence ≥3/5.†
   - *Leading indicator:* thread-focus continuity per session.
   - *Type:* mixed.
 
@@ -170,7 +170,7 @@ These are the bar. A criterion without a measurement is a mood, so each one belo
   - *Measure:* owner rates 3 sampled passages per session 1–5 for voice-fit; deterministic scan for model-isms (a maintained list of tells).
   - *Instrument:* debrief Q3 (Appendix A) + model-ism grep.
   - *Rater:* owner (voice-fit); agent (model-isms).
-  - *Pass bar:* mean voice-fit ≥4/5; zero model-ism hits.
+  - *Pass bar:* mean voice-fit ≥4/5†; zero model-ism hits.
   - *Leading indicator:* model-ism count per session.
   - *Type:* subjective with a deterministic floor. (n=1 caveat: the owner is the only audience, so his rating *is* the bar — but it must be protocolized to avoid drift.)
 
@@ -186,7 +186,7 @@ These are the bar. A criterion without a measurement is a mood, so each one belo
   - *Measure:* (a) does the turn end with an open hook (open thread / question / threat / promise)? (b) does the owner voluntarily continue in free play?
   - *Instrument:* end-of-turn hook-presence check (deterministic); continuation behavior in play sessions.
   - *Rater:* agent (a); owner (b).
-  - *Pass bar:* hook presence ≥90% of turns; owner-initiated continuation in free play.
+  - *Pass bar:* hook presence ≥90%† of turns; owner-initiated continuation in free play.
   - *Leading indicator:* hook-presence rate per session.
   - *Type:* mostly deterministic.
 
@@ -203,6 +203,17 @@ Eight equal-weight criteria cannot arbitrate a conflict, so they are tiered. **W
 - *Rhythm vs. chosen exits:* rhythm (C-7) may **never** be achieved by expelling a progressing scene (C-3). Expulsion is not a rhythm tool. A scene the player is winning stays until the player leaves or it resolves.
 - *Consistency vs. surprise:* consistency (C-5) may **not** be traded for a twist (C-8's "could still surprise them"). A twist that breaks a name or a place is a defect, not a delight.
 - *Simplicity vs. reactivity:* when "smallest system" (§1.3) conflicts with a criterion, the criterion wins — but only if the system also passes the §1.3 earn-test. Reactivity is bought, not given.
+
+### 3.10 The aggregate — when is the product winning? [PROPOSAL]
+
+Eight criteria are a checklist, not a goal; each can pass while the product still fails. So the spec needs one north-star measure. **A session counts as a success only when all four hold:**
+
+1. **The player wanted to keep playing** — voluntary continuation (C-8), the retention signal.
+2. **Someone was remembered** — at least one character recalled with a want attached (C-1).
+3. **The world answered something** — at least one dramatic action left a visible trace (C-2).
+4. **Nothing broke trust** — no silent renames, no expelled-on-progress scenes, no model-ism hits (C-5, C-3, C-6's floor).
+
+In one sentence: **a good session is one where the player remembers someone, the world answered something, nothing broke trust, and they wanted to continue.** A missing element marks the session a partial success and points at the tier to work on. The dangerous failure mode is 1+4 without 2+3 — "polished but inert": it plays fine and delivers nothing, which is how a product dies quietly.
 
 ---
 
@@ -245,23 +256,29 @@ A spec that doesn't bound scope repeats the build/break history. Two bounds:
 
 ### 6.1 The MVP [PROPOSAL — owner confirm, Appendix D Q2]
 
-**The smallest shippable increment that moves one criterion and proves the core loop.** Recommendation:
+**The smallest shippable increment that moves one criterion and proves the core loop.**
 
-> **MVP = C-2 world trace, for one action class (violence).** "A gunshot has a visible, pointed-at consequence within 2 turns." One action class, deterministic consequence tracking, forced surfacing in narration. This is the north star in its smallest testable form, it is mostly deterministic (cheap on the frame), and it directly attacks the single most-cited failure (the warning shot that was tracked and then ignored).
+**Sequencing discipline (the point of this subsection).** The MVP *choice* is informed by R4 (§10.3), because whether "the world reacts" is buildable depends on whether the model can hold identity and follow outcome directives. So the honest sequence is:
 
-**Why not start with C-5 (consistency)?** It is the cheapest trust win and largely deterministic, *but* there is a dependency: if identities are unstable (the renames), a world that "reacts to Matthew Martin" is undermined when Matthew is also Michael. Two options, owner's call:
-- **(a) MVP = C-2 violence-trace** (north-star-first), with C-5 as fast-follow. *Recommended if R4 shows identity is fixable in the deterministic layer.*
-- **(b) MVP = C-5 identity lock** (trust-first), with C-2 as fast-follow. *Recommended if R4 shows the model cannot hold names.*
+1. **Run R4** (model-capability probes) — cheap and fast; it weights H1/H2/H3 (§2.4).
+2. **Owner picks the MVP** (Appendix D Q2), informed by R4.
+3. **Build and ship that one increment**, then validate in-game against its ruler.
+
+The recommendation below is a **starting bias, not a commitment.** The owner may waive the R4 wait and pick now, or pick after seeing R4. What this spec will *not* do is commit to a build order before either R4 or the owner has spoken — that would repeat the exact sequencing error this spec exists to fix.
+
+> **Starting bias: MVP = C-2 world trace, for one action class (violence).** "A gunshot has a visible, pointed-at consequence within 2 turns." One action class, deterministic consequence tracking, forced surfacing in narration. This is the north star in its smallest testable form, it is mostly deterministic (cheap on the frame), and it directly attacks the single most-cited failure (the warning shot that was tracked and then ignored).
+
+**The alternative, and what would flip to it.** C-5 identity-lock (trust-first) is the cheaper, more deterministic win — *but* if identities are unstable (the renames), a world that "reacts to Matthew Martin" is undermined when Matthew is also Michael. **If R4 shows the model cannot hold names, flip the bias: MVP = C-5 identity-lock, C-2 as fast-follow.** Otherwise hold the C-2-first bias.
 
 Either way the MVP is **one criterion, one increment, measurable by its ruler** — not a platform.
 
-### 6.2 Non-goals [DECIDED-ish; confirm]
+### 6.2 Non-goals [PROPOSAL — owner confirm]
 
-Out of scope, explicitly: a broader audience (D1); multiplayer; stats/sim depth or crunch systems (§1.2); full world simulation (§5); cloud or multi-model backends; real-time play. If a proposal needs any of these, it is out.
+Out of scope, explicitly: a broader audience; multiplayer; stats/sim depth or crunch systems; full world simulation; cloud or multi-model backends; real-time play. The first follows from a decided principle (D1: no broader audience) and the third from §1.2 (not a sim/crunch); the rest are the agent's proposed bounds. If a proposal needs any of these, it is out.
 
 ### 6.3 What ships first is a *test*, not a feature
 
-The MVP exists to answer "does the world visibly react, and can we measure it?" — not to ship a system. If the ruler says the trace lands ≥80% of the time, the loop is real and we expand the action classes. If it doesn't, we learn *why* (model? surfacing? taxonomy?) before building more. This is the smallest unit of the build/break method, done deliberately.
+The MVP exists to answer "does the world visibly react, and can we measure it?" — not to ship a system. If the ruler says the trace lands ≥80%† of the time, the loop is real and we expand the action classes. If it doesn't, we learn *why* (model? surfacing? taxonomy?) before building more. This is the smallest unit of the build/break method, done deliberately.
 
 ---
 
@@ -294,7 +311,7 @@ Criteria C-1…C-8 are end-of-session outcomes; that is too slow to course-corre
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| **Owner abandonment / boredom** (the real killer of a solo product) | med–high | fatal | The compulsion loops + rhythm are the retention engine; debrief catches drift early; MVP proves the loop fast so interest is rewarded, not delayed. |
+| **Owner abandonment / boredom** (the real killer of a solo product) | med–high | fatal | No clean mitigation exists — the only real defense is that the loop is compelling enough to not need one. The debrief and fast MVP help *only while the owner is still showing up*; a bored owner stops doing the debrief, so disengagement cannot be detected by the very instrument meant to catch it. Accepted as the top risk, tracked by the owner's own initiative to play — not by a metric. |
 | **Model capability ceiling** (H2) — renames, JSON, outcome-following | high | high | R4 prices it; deterministic layer absorbs what the model can't; MVP chosen to be model-tolerant where possible. |
 | **Hardware limits** — latency, memory (the oMLX 507s) | med | med | Frame is fixed; deterministic work preferred over added calls; seed-failure robustness noted. |
 | **Scope creep / rebuild-the-world again** | high | high | §6 bounds scope; §1.3 earn-test; MVP is one increment; D2 gates major changes. |
@@ -330,7 +347,7 @@ To be filled after research. §10.3 direction is set (§9 D3); the rest await re
   - **R1 · Game theory** — what makes a narrative-RPG loop compelling minute-by-minute (agency, rhythm, hooks, flow). Tests the §2.3 loops.
   - **R2 · Story theory** — dramatic structure, character arc, tension-and-release, how prose creates meaning and momentum. Tests §2.2 "art" and C-4/C-7.
   - **R3 · LLM × games** — what works and fails in AI Dungeon and successors; where the medium delivers and betrays.
-  - **R4 · LLM capabilities as applied (owner: "more important")** — an empirical capability map of the actual local model. **Method [PROPOSAL]:** a fixed probe suite run against gemma-4-26B-A4B-oQ4e-mtp on oMLX, scoring (a) name/identity consistency over N turns, (b) JSON reliability, (c) instruction-following (does a crit_fail actually fail?), (d) prose voice, (e) long-range recall, (f) latency. **Sample:** ≥3 sessions per probe, across the existing packs. **Decision rule:** R4 produces a capability score per responsibility; the **owner** decides, per D2, which responsibilities move to the deterministic layer — research informs, the owner decides. **Output:** the H1/H2/H3 weighting (§2.4) and the LLM↔Python boundary.
+  - **R4 · LLM capabilities as applied (owner: "more important")** — an empirical capability map of the actual local model. **Method [PROPOSAL]:** a fixed probe suite run against gemma-4-26B-A4B-oQ4e-mtp on oMLX, scoring (a) name/identity consistency over N turns, (b) JSON reliability, (c) instruction-following (does a crit_fail actually fail?), (d) prose voice, (e) long-range recall, (f) latency. **Sample:** ≥3 sessions per probe, across the existing packs. **Decision rule (form fixed now, so the §2.4 gate has a pass-condition):** R4 scores each responsibility 0–100 for "can the model do this reliably in-session?" Pre-declared trip-wires: **<60** = not model-reliable → defaults to the deterministic layer (H2 dominates for that responsibility); **60–80** = model-possible but fragile → deterministic backstop + model; **>80** = model-reliable → the model may own it. The two responsibilities that decide the H1/H2 weighting for §2.4 are **identity-consistency** and **outcome-following**: if both score <60, H2 (model) dominates and "reshape the product" (H1) is off the table until the model/layer changes; if both score >80 and the failures persist, H1 (shape) is supported. Thresholds and the resulting boundary are ratified by the **owner** per D2 — research informs, the owner decides. **Output:** the H1/H2/H3 weighting (§2.4) and the LLM↔Python boundary.
 - **§10.4 Roadmap** — the build/cut plan that follows, starting from the §6.1 MVP.
 
 ---
