@@ -45,14 +45,14 @@ The phase engine tracks `state.scene.scene_phase` through five states: SETUP, RI
 | From | To | Condition |
 |------|-----|-----------|
 | SETUP | RISING | Urgent thread appears OR turns_in_phase ≥ 3 OR `total_convergence_score >= 2 AND turns_in_phase >= 2` (2-turn TTL prevents stagnation) |
-| RISING | CLIMAX | raw_convergence ≥ enter_threshold (default **2**) AND turns_in_phase ≥ RISING_min (default 3) |
+| RISING | CLIMAX | raw_convergence ≥ enter_threshold (default **3**) AND turns_in_phase ≥ RISING_min (default 3) |
 | CLIMAX | RESOLUTION | Signal-gated exit: (a) early exit on **thread resolved on previous turn** + low convergence (< exit_threshold, default 1) AND min_turns (CLIMAX_min, default 3), (b) extension on sustained pressure (raw_convergence ≥ 3 + urgent active thread, hard cap at limit + extension_max), (c) default timeout at limit |
 | RESOLUTION | BREATHER | Always (1-turn transition) |
 | BREATHER | RISING | (Urgent thread appears OR breather_max_turns elapsed) AND turns_in_phase ≥ BREATHER_min (default 2) |
 
 ### Convergence score
 
-`compute_convergence_score()` computes a 5-component score (0-6) each turn to drive RISING→CLIMAX transition. Components: (1) urgent thread count (dormant-aware, capped at 2, contributes 0-2), (2) any threat thread (dormant-aware) (+1), (3) beat streak: ≥60% pressure beats in recent window with carry-over for null types (+1), (4) roll_starvation: turns since last roll ≥ threshold (+1), (5) threat_density: active threat threads ≥ threshold (+1). Returns `(score, components_dict)`.
+`compute_convergence_score()` computes a 5-component score (0-6) each turn to drive RISING→CLIMAX transition. Components: (1) urgent thread count (dormant-aware, capped at 2, contributes 0-2), (2) any threat thread (dormant-aware) (+1), (3) beat streak: ≥2 pressure beats in the last-4 window (50%), with carry-over for null types (+1), (4) roll_starvation: turns since last roll ≥ threshold (+1), (5) threat_density: active threat threads ≥ threshold (+1). Returns `(score, components_dict)`.
 
 Note: `scene_age` was removed from convergence — it is now used only by the narration directive, not the convergence score.
 
@@ -353,7 +353,7 @@ T6:  normal climax rhythm continues
 | Config key | Default | System | Effect |
 |------------|---------|--------|--------|
 | `convergence_alpha` | 0.4 | Convergence | EMA smoothing factor for convergence score |
-| `convergence_enter_threshold` | **2** | Phase Engine | Convergence score needed for RISING→CLIMAX transition |
+| `convergence_enter_threshold` | **3** effective (dataclass default 2; `build_engine_config()` yaml fallback wins — divergence unresolved, noted 2026-12-10) | Phase Engine | Convergence score needed for RISING→CLIMAX transition |
 | `convergence_exit_threshold` | 1 | Phase Engine | Convergence score for CLIMAX early exit |
 | `RISING_min` | 3 | Phase Engine | Minimum turns in RISING phase before transition |
 | `CLIMAX_min` | 3 | Phase Engine | Minimum turns in CLIMAX phase before early exit |
@@ -369,7 +369,7 @@ T6:  normal climax rhythm continues
 | `thread_max_active` | 5 | Thread Lifecycle | Thread cap, oldest set dormant on overflow |
 | `thread_urgency_max_age` | 8 | Thread Lifecycle | Urgency decay after N turns at same level |
 | `thread_dormant_threshold` | **8** | Thread Lifecycle | Turns without activity before auto-dormant |
-| `thread_creation_cooldown` | 3 | Thread Lifecycle | Minimum turns between new thread additions |
+
 | `sanitize_every` | 5 | Sanitizer | Run sanitizer every N turns (0=disabled) |
 
 ## 9. Code Locations Summary

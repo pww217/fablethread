@@ -84,7 +84,7 @@ PacingContext:
    directive: str                    # "" | "Scene Imperative" | "Scene Pressure"; used by Narrator pipeline (Scene Imperative now purely age-based, CLIMAX turn-limit removed)
    outcome_hint: str | None          # "hold" | "advance" | "transition" — driven by scene_motion from ruling + Scene Imperative override + convergence hard gate
    summary: str                      # human-readable log string, never sent to LLM
-   convergence_score: int            # 5-component (0-5 range, urgent_thread 0-2 count-capped) raw score for RISING→CLIMAX transition (set by _narrate_setup, not _compute_pacing_context)
+   convergence_score: int            # 5-component (0-6 range, urgent_thread 0-2 count-capped) raw score for RISING→CLIMAX transition (set by _narrate_setup, not _compute_pacing_context)
    convergence_components: dict[str, int]  # breakdown of convergence score components
    convergence_threads: list[dict]   # thread dicts used for convergence computation
 ```

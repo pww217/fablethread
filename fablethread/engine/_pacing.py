@@ -64,7 +64,7 @@ def compute_convergence_score(
 
     Components: urgent_thread (0-2), threat_thread (+1), beat_streak (+1),
     roll_starvation (+1), threat_density (+1). Total: 6.
-    Threshold is config.convergence_threshold (default 2).
+    Beat-streak threshold is a hardcoded 2 (of a 4-entry window).
     Returns (score, components_dict) where components_dict has keys:
     urgent_thread, threat_thread, beat_streak, roll_starvation, threat_density.
     Dormant threads are excluded from all components.

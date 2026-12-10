@@ -38,7 +38,7 @@ inventory: list[InventoryItem] — credits pinned to top
      completed_threads: list[ArcThread]   # resolved/failed/abandoned threads
      resolution: str | None       # set when arc is resolved via arc_resolve
      resolved_turn: int | None    # turn when arc was resolved
-     last_thread_created_turn: int  # tracks when a thread was last created for thread_add cooldown gate
+     last_thread_created_turn: int  # written on thread_add (model_copy) and by the sanitizer; never read — the cooldown gate that consumed it was never implemented
      started_turn: int | None     # turn when arc was created (for pressure score age calculation)
 
 resolved_arcs: list[dict]     # stored at state level, TTL-pruned in prompts; each entry has long_term_objective, resolution, resolved_turn
@@ -107,7 +107,7 @@ world.factions: list[dict], world.locations: list[KeyLocation]
 
 ### Config models (fablethread/engine/config.py)
 
-- **EngineConfig**: LLM settings (host, model, num_ctx, temperatures, top_p, frequency_penalty per stage), pacing thresholds (climax_turn_limit, breather_max_turns, convergence_alpha, convergence_enter/exit_threshold, RISING/CLIMAX/BREATHER_min, roll_starvation_threshold, threat_density_threshold, extension_max, near_miss_softening), thread management (thread_max_active, thread_dormant_threshold, thread_urgency_max_age, thread_creation_cooldown, thread_memory_ttl, arc_memory_ttl, thread_deescalate_on_success), NPC lifecycle (nearby_decay_ttl, departed_archive_ttl, condition_default_ttl), sanitization (sanitize_every, sanitize_temperature), misc (debug_mode, difficulty_curve, scene_pressure/imperative_threshold, recent_beats_max, checkers). Plus `build_engine_config()` factory and `_find_json()` JSON extraction utility.
+- **EngineConfig**: LLM settings (host, model, num_ctx, temperatures, top_p, frequency_penalty per stage), pacing thresholds (climax_turn_limit, breather_max_turns, convergence_alpha, convergence_enter/exit_threshold, RISING/CLIMAX/BREATHER_min, roll_starvation_threshold, threat_density_threshold, extension_max, near_miss_softening), thread management (thread_max_active, thread_dormant_threshold, thread_urgency_max_age, thread_memory_ttl, arc_memory_ttl, thread_deescalate_on_success), NPC lifecycle (nearby_decay_ttl, departed_archive_ttl, condition_default_ttl), sanitization (sanitize_every, sanitize_temperature), misc (debug_mode, difficulty_curve, scene_pressure/imperative_threshold, recent_beats_max, checkers). Plus `build_engine_config()` factory and `_find_json()` JSON extraction utility.
 
 ## Non-obvious model behavior
 ### GMBeat
@@ -165,7 +165,7 @@ All state mutation goes through immutable typed methods on `WorldState`. Each re
 | `set_last_inventory_change_reason(reason)` | Debug aid for last inventory change |
 | `set_last_condition_change_reason(reason)` | Debug aid for last condition change |
 | `set_last_rules_outcome(outcome)` | Debug aid for last rules outcome |
-| `set_last_thread_creation_turn(n)` | Track thread creation cooldown |
+
 | `set_last_arc_resolve_turn(n)` | Track arc resolution |
 | `set_smoothed_convergence(value)` | EMA-smoothed convergence score |
 | `set_compendium_touch_order(order)` | LRU order for NPC selection |

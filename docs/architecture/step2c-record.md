@@ -63,7 +63,7 @@ Record's `actions` field provides forward-looking suggestions ("what comes next"
 
 ### Beat structure
 
-The beat system (4-entry/60% pressure threshold) was found to be too strict. Consider relaxing to 6-entry/50% or 8-entry windows. Beat recycling is also caused by stale threads, few NPCs, and stagnant NPCs — not just the pressure window threshold.
+The beat system (4-entry window, 2-of-4 / 50% pressure threshold) was found to be too strict. Consider relaxing to 6-entry/50% or 8-entry windows. Beat recycling is also caused by stale threads, few NPCs, and stagnant NPCs — not just the pressure window threshold.
 
 ## Campaign Arc System
 
@@ -210,7 +210,7 @@ Seven call sites in `_apply_state_updates()` in `turn_state.py` (called from `ru
 3. **Same-turn conflict detection** — warn if same thread id in both update and resolve
 4. **`_apply_arc_resolve()`** — resolve arc, store in resolved_arcs, create successor
 5. **`_apply_thread_resolutions()`** — resolve/fail/abandon → completed
-6. **Thread add gate** — cooldown check + ID collision checks + thread cap eviction
+6. **Thread add gate** — ID collision checks + thread cap eviction
 7. **`_merge_arc_update()`** — apply the final LongTermObjective delta to state
 
 All seven run inside `_apply_state_updates()` which is called from `run_turn()` in `turn.py`.
@@ -251,9 +251,10 @@ Processes `storyteller_result.arc_resolve` (optional `ArcResolution` with `resol
 
 New threads (`storyteller_result.thread_add`) are gated by:
 
-1. **Cooldown gate**: `thread_creation_cooldown` (default 3) — only allow thread_add if cooldown satisfied. Checked against `state.meta.last_thread_creation_turn`.
-2. **ID collision**: thread `id` already exists in `arc.threads[]` or `arc.completed_threads[]` → reject with WARNING log. Id-based dedup only — no key field or fuzzy merge.
-3. **Thread cap eviction** (post-add, only if config provided): If active thread count exceeds `config.thread_max_active` (default 5), evict the oldest active thread (by `last_updated_turn`) — set `dormant: True`. This prevents unbounded thread accumulation while the storyteller can still add new threads when cooldown permits.
+1. **ID collision**: thread `id` already exists in `arc.threads[]` or `arc.completed_threads[]` → reject with WARNING log. Id-based dedup only — no key field or fuzzy merge.
+2. **Thread cap eviction** (post-add, only if config provided): If active thread count exceeds `config.thread_max_active` (default 5), evict the oldest active thread (by `last_updated_turn`) — set `dormant: True`. This prevents unbounded thread accumulation.
+
+**No cooldown gate exists.** `thread_creation_cooldown` and a `last_thread_creation_turn` meta field were documented historically but are not implemented — no such config field, no gate logic, and the eval checker is stubbed as removed (`ev/checkers/threads.py`). The arc does carry `last_thread_created_turn` (written on thread_add via `model_copy`, and by the sanitizer), but no code reads it.
 
 **Thread creation via thread_update (ungoverned):** Threads can also be created implicitly by appearing in `thread_update` without a prior `thread_add`. This is the dominant creation path in practice — the LLM introduces new thread IDs directly via updates.
 
@@ -280,7 +281,7 @@ Processes `storyteller_result.thread_resolve` (list of `ThreadResolution` with `
 | `config.thread_max_active` | 5 | Max active threads; oldest evicted when exceeded on thread_add |
 | `config.thread_urgency_max_age` | 8 | Turns at same urgency level before Python-side stepwise decay (urgent→normal→background) |
 | `config.sanitize_every` | 5 | Run sanitizer every N turns (0=disabled) |
-| `config.thread_creation_cooldown` | 3 | Minimum turns between new thread additions |
+
 | Auto-dormant threshold | 8 | Turns without activity before thread is auto-dormant (urgent threads excluded) |
 
 #### Validation Edge Cases
