@@ -1,6 +1,6 @@
 # Fablethread — Product Spec (PRD)
 
-> **Status:** DRAFT — vision + customer sections complete. Pillars/tentpole map, systems assessment, and research plan are deliberately **not** written yet (§5, §6); they come after the research pause.
+> **Status:** DRAFT v2 — vision + customer complete; owner decisions D1–D4 recorded (§5, 2026-12-10). Research direction set (§6.3) but **not started**. Pillars/tentpole map + systems assessment still pending (§6.1–6.2), after research.
 > **Date:** 2026-12-10 · **Branch:** `main` · **Author:** product (PM hand) + owner direction
 > **Purpose:** what we are building, for whom, and what "good" means — so that every system we keep, fix, consolidate, or scrap is measured against the player, not against the engine.
 
@@ -41,7 +41,7 @@ A **tentpole** is a system the whole story hangs on. A **support** is anything t
 
 ### 2.1 Who the player is
 
-The customer is a **local-first solo player**: someone running a local model on their own hardware, playing freeform narrative RPG sessions, typically in sittings of tens of minutes to a couple of hours. The evidence base for everything in this section is real play — instrumented eval sessions and the owner's own history with the game — not a market survey. (Assumption stated for confirmation, §5: the primary customer is this player and people like them; an "aspirational" broader audience is out of scope for this draft.)
+The customer is **the owner — one person, today** ("right now the player is just me," 2026-12-10). That is a strength, not a limitation: we have perfect customer access. Every claim about what the player wants is grounded in direct evidence — his own play sessions, his history with the game, instrumented eval runs, and his immediate reactions to drafts like this one. We build for him first. If the product later appeals to others who run a local model like him, that is a bonus, not a design target; an "aspirational broader audience" is explicitly out of scope.
 
 The player is **not** a stats-cruncher, a min-maxer, or a simulation enthusiast. They came for a story they inhabit. Any system that serves crunch serves the wrong customer.
 
@@ -109,36 +109,35 @@ These are the bar. "Simpler" only counts if it moves a criterion; "more complex"
 4. **Consistency is a feature.** Coherence — names, places, consequences, state — is part of the art, not a constraint on it.
 5. **Character before plot.** People the player cares about are the pull; plot is what happens to them.
 6. **Rhythm is designed, not hoped for.** Calm and storm are deliberate; a flat line is a defect.
-7. **Engineering is solid; the inventory is open.** The owner's assessment: the engineering is pretty solid, but we will still critique — and part of that critique is *which systems simply are not working, and can they be fixed, or must they be scrapped, consolidated, or replaced?* The 6-call pipeline and every other system are on the table; the hardware realities (single local model, offline, ~1-minute turn feel) are the fixed frame, not the systems inside it. *(Stated as an assumption for confirmation — §5.)*
+7. **Engineering is solid; the inventory is open — but major changes need the owner.** The owner's assessment: the engineering is pretty solid, but we will still critique — and part of that critique is *which systems simply are not working, and can they be fixed, or must they be scrapped, consolidated, or replaced?* Pipeline changes are on the table (the owner is open to them; the pipeline has changed many times), **but no major mechanical change or overhaul is planned or made without the owner's explicit input** (2026-12-10). The hardware realities — single local model, offline, ~1-minute turn feel — are the fixed frame.
+   - *Decision rule:* **major** = pipeline call structure, adding/removing a system, player-facing mechanics, state-model changes. **minor** = prompt wording within existing behavior, tuning knobs, internal refactors, docs, bug fixes that don't change mechanics.
+   - Minor → the agent decides. **Ambiguous → ask** (the owner: the major/minor boundary "is very ambiguous"). When in doubt, treat it as major.
 8. **Tearing down is progress.** The build/break/build history is the method, not a failure. We cut what doesn't serve the promise without nostalgia.
 
 ---
 
-## 5. Open questions & next phases
+## 5. Decisions recorded (owner, 2026-12-10)
 
-**For the owner (answers shape the draft):**
+- **D1 · Player.** The customer is the owner, one person — "right now the player is just me." Build for him first; broader audience out of scope. → §2.1.
+- **D2 · Change governance.** Pipeline changes are open for discussion, but **no major mechanical change or overhaul is planned without the owner's input**. Minor changes the agent decides; ambiguous → ask. Hardware realities (single local model, ~1-min turn feel, offline) are fixed. → §4 principle 7.
+- **D3 · Research direction.** Four strands (§6.3): narrative-RPG/game theory, story-writing theory, LLM × games, and — most important — **LLM capabilities as applied to our product** (empirical, on the actual local model). The owner is studying game + story theory in parallel; research is collaborative.
+- **D4 · Critique lands in this PRD.** The fix/scrap/consolidate/replace assessment + tentpole/pillar map live in §6; the PRD is the single product spine.
 
-- **Q1 · Player definition.** Is the primary customer the local-first solo player (owner + people like them), as assumed in §2.1? Or should the customer section also address an aspirational broader audience?
-- **Q2 · Architecture frame.** Confirm §4 principle 7: the hardware realities (single local model, ~1-min turn feel, offline) are fixed, but the *system inventory* — including the number of LLM calls and the pipeline shape — is open to the scrap/consolidate mandate. Or is the 6-call pipeline itself a constraint?
-- **Q3 · Research direction.** After this pause, what should the research target? Candidates: (a) narrative-RPG / tabletop design canon (what makes a loop compelling minute-by-minute), (b) LLM-native interactive fiction products (what works and fails there), (c) both, (d) flow / game-feel research specifically. This decides what we read before designing against C-1…C-8.
-- **Q4 · Where the systems critique lands.** The fix/scrap/consolidate/replace assessment and the tentpole/pillar map — do those become sections of this PRD (§6), or a separate critique doc that the PRD references?
-
-**Next phases, in order:**
-
-1. **Research** (direction per Q3) — how to design so the four loops (§2.3) and criteria (§3) are met.
-2. **Systems critique** — map current systems against the vision; for each: working / fixable / scrap / consolidate / replace; identify tentpoles and pillars.
-3. **Pillar & tentpole map** — the load-bearing systems and how they fit the vision.
-4. **Roadmap** — the plan that follows from 2–3.
+**Next:** research (direction set, not started — awaiting go-ahead), then systems critique (§6.2), then pillar map (§6.1), then roadmap (§6.4).
 
 ---
 
 ## 6. Pending sections (intentionally blank)
 
-To be filled after the research pause. Marked here so the structure is visible and the gaps are deliberate.
+To be filled after the research pause. Marked here so the structure is visible and the gaps are deliberate. §6.3 direction is set (§5 D3); §6.1, §6.2, §6.4 findings await research + critique.
 
 - **§6.1 Tentpole / pillar map** — the systems the story hangs on, and how each serves the vision. *(candidates to validate, not decisions: persistent characters; world-reaction; the turn loop's rhythm; prose/dialogue craft; consistency.)*
 - **§6.2 Systems assessment** — every current system rated working / fixable / scrap / consolidate / replace, against C-1…C-8.
-- **§6.3 Research plan & findings** — what we researched (per Q3), and the design conclusions.
+- **§6.3 Research plan & findings** *(direction set 2026-12-10 per D3; not started)* — four strands, each producing design conclusions measured against C-1…C-8:
+  - **R1 · Game theory** — the theory of this kind of game: what makes a narrative-RPG loop compelling minute-by-minute (agency, rhythm, hooks, flow).
+  - **R2 · Story theory** — the theory of story itself / story-writing craft: dramatic structure, character arc, tension-and-release, how prose creates meaning and momentum.
+  - **R3 · LLM × games** — LLM-native interactive fiction: what works and fails in products like AI Dungeon and successors; where the medium delivers and where it betrays.
+  - **R4 · LLM capabilities as applied (owner: "more important")** — an empirical capability map of the actual local model (gemma-4-26B-A4B-oQ4e-mtp on oMLX): name/identity consistency, JSON reliability, instruction-following, prose voice, long-range recall, latency. Grounded in evidence already in hand (mid-scene renames; name-pool directives ignored since E-17/July; fenced-JSON seed failures; band non-realization). **Output: which responsibilities belong to the LLM and which to the deterministic layer** — feeding directly into the §6.2 systems critique and the LLM↔Python boundary question.
 - **§6.4 Roadmap** — the build/cut plan that follows.
 
 ---
