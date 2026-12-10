@@ -4,7 +4,7 @@
 >
 > **Date:** 2026-12-10 · **Branch:** `main` · All line numbers below are as of this date; re-derive before citing.
 >
-> **Status:** briefing complete; mission decisions recorded in §1.5; backend verified live 2026-12-10 (§6.4); §4.2 live-session supplement added 2026-12-10 (noir-1930s / driven / 20t) — four follow-up eval runs (other packs × other personas) in flight; five-run report to follow.
+> **Status:** briefing complete; mission decisions recorded in §1.5; backend verified live 2026-12-10 (§6.4); §4.2 live-session supplement added 2026-12-10 (noir-1930s / driven / 20t). **PAUSED 2026-12-10** for the product pivot (`docs/PRD.md`). Follow-up evals: 3 of 4 complete but **unanalyzed** — aggressive/zombie-survival `0626_zombie-survival_20t`, explorer/golden-piracy `0638_golden-piracy_20t`, completionist/space-western `0647_space-western_20t` (all under `evals/runs/2026-12-10_d89ef61d_d89ef61d/`, logs `/tmp/opencode/evals/`); cautious/allied-ww2 **blocked** (seed JSON parse failure + hallucinated `pack_source: expanse`, then a transient oMLX 507 memory ceiling — server healthy again). Five-run REPORT.md not started. Resume when the PRD track pauses.
 
 ---
 
