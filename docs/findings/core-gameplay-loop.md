@@ -4,7 +4,7 @@
 >
 > **Date:** 2026-12-10 · **Branch:** `main` · All line numbers below are as of this date; re-derive before citing.
 >
-> **Status:** briefing complete; mission decisions recorded in §1.5; live-session observations not yet included (model backend pending — see §6.4).
+> **Status:** briefing complete; mission decisions recorded in §1.5; backend verified live 2026-12-10 (§6.4); scored playthrough supplement pending.
 
 ---
 
@@ -38,6 +38,7 @@ Everything else: the mechanics themselves, the LLM/Python boundary contents, pac
 
 - Verify every claim against source before building on it. Doc-side drift was fixed 2026-12-10; code-internal divergences remain (F-11). Authority order: **source > docs**.
 - Ground each criticism in a concrete mechanism and a file:line pointer; ground each suggestion in a verified flaw or a demonstrated tension.
+- **Boundary questions (§1.1 Q2–3):** start from the seam catalog `docs/findings/integration-points.md` (72 LLM↔Python seams, INT-xxx). It is an inventory, not truth — verify each seam you rely on against source.
 - Rank by leverage: what single change would most improve the loop?
 - If anything in this briefing is ambiguous or you disagree with a premise, **ask** — the owner explicitly invited questions.
 
@@ -135,6 +136,16 @@ Each item was verified against source on 2026-12-10. Consequences are stated as 
 
 **F-14 — The verb→directive map is 11 verbs; near-miss softening is a prose nudge.** `rules.py` maps combat/social/exploration/movement verbs to per-band directive variants; everything else falls to "default" text. Near-miss softening (default on, `config.py:102`): a fail landing on exactly 5 gets a directive to produce "a complication or setback that still allows the story to move forward, rather than a full dead-end punishment." Band consequences (conditions on crit_fail, costs on partial) are directive text the narrator may or may not honor — unlike state deltas, nothing validates that prose obeyed the band.
 
+### 4.1 Known-defects fence — do not spend critique budget here
+
+Tracked plumbing/render defects, verified but outside loop critique. Listed so they are not re-discovered or mistaken for mechanics:
+
+- **Every completed turn renders twice in the chronicle column** — the opening loader slices Turn 0 to end-of-file (`panels.py:_load_opening_from_chronicle`) and the history loop then re-renders the same turn. Ticket **B-50**. Render bug, not loop design.
+- **Stylesheet cache-bust never fires** — `routes.py` stats `fablethread/server/static/app.css`, which does not exist (static is mounted from `fablethread/static/`); `css_v` is always 0. Ticket **B-51**. Plumbing.
+- **UI ships unstyled until `make css` runs** — `app.css` is a gitignored Tailwind build output from `app.src.css`; a fresh clone without the build step 404s the stylesheet. Setup gotcha, not a defect.
+- **`list_packs` logs four bogus pool-validation warnings per pack** — it validates manifest-only packs, so every pool reads empty (`pack.py:444`). Log noise; owner deferred; canonical `scripts/validate_packs.py` passes all five packs.
+- Dead-code items **F-01, F-02, F-11** are deliberately left as-is (§1.5): triage them inside the critique, do not re-report as new findings.
+
 ---
 
 ## 5. Tuning Surface
@@ -186,8 +197,8 @@ Everything below is a knob that exists today. **No knob is runtime-mutable** —
 ### 6.3 Playing live
 `ev.py play --llm --turns N [--persona X]` (9 eval personas in `ev/persona.py`); set bash timeout ≥ N×60000 ms. Pack validation: `.venv/bin/python scripts/validate_packs.py`.
 
-### 6.4 Model backend (as of 2026-12-10)
-No `config.yaml` in repo (gitignored); defaults point at LMStudio `http://127.0.0.1:1234/v1`. A live session was being prepared against oMLX at `http://10.75.100.50:8000/v1` with `mlx-works/gemma-4-26B-A4B-it-oQ4e-mtp` (download pending at time of writing; oMLX only serves loaded/pinned models). Create `config.yaml` from `config.yaml.example` before running live. Per mission decision (§1.5), the critique does not wait on this — live observations get appended as a supplement.
+### 6.4 Model backend (verified live 2026-12-10)
+`config.yaml` (gitignored; created from `config.yaml.example`) points at oMLX `http://10.75.100.50:8000/v1` serving `mlx-works--gemma-4-26B-A4B-it-oQ4e-mtp` (oQ4e + MTP head, KV-cache quantized; oMLX serves only loaded/pinned models, so a finished download is not enough). `api_key` must be a non-empty placeholder (e.g. `local`) or every call logs a credentials warning and falls back. One-turn verification: 38.6 s wall (ruling 4.4 s, narrate 10.4 s, extract ~20 s across 3 streams, world 3.7 s; seed one-time ~60 s), warm decode ~98 tok/s, prefill ~337 tok/s. For LAN play set `server.bind_host: 0.0.0.0`. Per mission decision (§1.5) the critique does not wait on live play; observations get appended as a supplement with turn references.
 
 ---
 
