@@ -68,3 +68,7 @@ Record prompt should NOT contain thread lifecycle rules. The Record is a log-kee
 - `ccya/prompts/sanitize_thread.j2` — thread list presentation
 - `ccya/prompts/ruling_system.j2` — ruling prompt thread context
 - `ccya/engine/ruling.py` — ruling phase thread handling
+
+## Addendum (2026-12-10): evaporation extends to seed props and deadline clocks
+
+Run `0557_noir-1930s_20t`: the seed's physical hook (the brass casing, "the evidence that never made it into the official report") is hidden by Bauer at t1 and never surfaces again in 19 turns; the seed's ticking clock ("The department head is coming down here for an audit in twenty minutes") is never paid off, referenced, or retired — "audit" appears exactly once in the chronicle (t0) plus the action pills. Same pattern as dormant seed threads: the loop has no mechanism to consume, surface, or consciously retire seed-planted hooks. No hook-retirement or payoff tracking exists in state.

@@ -74,3 +74,14 @@ Checked across 6 eval groups, 32 instances found. Representative runs:
 - `2026-06-28_0.30.0-53-ge6b746b4_e6b746b/2026_golden-piracy_completionist_25t` — crew_unrest abandoned at turn 15 (sanitizer)
 - `2026-07-01_0.30.0-81-g75d76eaa_75d76ea/0027_noir-1930s_driven_15t` — smuggling_network abandoned at turn 2 (engine culling)
 - Multiple space-western, noir-1930s, golden-piracy, allied-ww2, zombie-survival runs with turn-1 abandonments
+
+## Addendum (2026-12-10): `or 0` age baseline still misfires in auto-dormant + cap eviction
+
+Live run `evals/runs/2026-12-10_e998deae_e998deae/0557_noir-1930s_20t` (noir-1930s, driven, 20 turns) shows the same root-cause class surviving in paths this fix did not cover:
+
+- `thread_add` (`turn_state.py:597-601`) sets `added_turn` + `urgency_set_turn` but **not** `last_updated_turn` → new threads carry `None`.
+- Auto-dormant (`:157`) ages from `last_updated_turn or 0`: `david_reid_interrogation` (added_turn=19; player actively engaging Reid turns 18–20) logged `auto_dormant — untouched for 20 turns` at turn 20. The same turn's `thread_update` (dormant: False) masked it.
+- Cap eviction (`:608`) `min(..., key=last_updated_turn or 0)`: `michael_glover_observation` (added_turn=20) **evicted on its creation turn** (non_dormant 6 > max 5).
+- Urgency decay (`:197`) shares the baseline.
+
+The original fix covered the cull path for seed threads; the `or 0` pattern persists at `:157`/`:197`/`:608`. Candidate fix: initialize `last_updated_turn` at creation (thread_add + implicit paths), or fall back to `added_turn` in the four age computations. Status left `done` per lifecycle; residual manifestation tracked here.

@@ -337,3 +337,7 @@ Full 16-turn save examined, all 6 positive-band turns validated.
 - Partial band correctly manifests as win-with-cost (T15)
 - Fail bands correctly deny intent without consolation prizes (T7/T8)
 - No I-25-related failures found in this save
+
+## Addendum (2026-12-10): band non-realization persists — t19 crit_fail succeeds at its action
+
+Run `0557_noir-1930s_20t`, t19 `crit_fail`: the engine's own `outcome_summary` reads "Christopher Patel lunges at David Reid, slamming him against a desk just as Oreste Puccini and Michael Nguyen approach" — the action succeeds; the crit manifests only as reinforcements arriving. Contrast t10 `crit_fail` (trip → ledger skitters into the muck: action fails) and t18 `fail` (shove fails, Reid escapes: obeys). 18/20 turns honor the band. Band consequences remain directive text the narrator chooses which parts to honor — consistent with this ticket's thesis; recurrence on the current model stack.

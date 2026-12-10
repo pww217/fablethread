@@ -4,7 +4,7 @@
 >
 > **Date:** 2026-12-10 · **Branch:** `main` · All line numbers below are as of this date; re-derive before citing.
 >
-> **Status:** briefing complete; mission decisions recorded in §1.5; backend verified live 2026-12-10 (§6.4); scored playthrough supplement pending.
+> **Status:** briefing complete; mission decisions recorded in §1.5; backend verified live 2026-12-10 (§6.4); §4.2 live-session supplement added 2026-12-10 (noir-1930s / driven / 20t) — four follow-up eval runs (other packs × other personas) in flight; five-run report to follow.
 
 ---
 
@@ -136,6 +136,10 @@ Each item was verified against source on 2026-12-10. Consequences are stated as 
 
 **F-14 — The verb→directive map is 11 verbs; near-miss softening is a prose nudge.** `rules.py` maps combat/social/exploration/movement verbs to per-band directive variants; everything else falls to "default" text. Near-miss softening (default on, `config.py:102`): a fail landing on exactly 5 gets a directive to produce "a complication or setback that still allows the story to move forward, rather than a full dead-end punishment." Band consequences (conditions on crit_fail, costs on partial) are directive text the narrator may or may not honor — unlike state deltas, nothing validates that prose obeyed the band.
 
+**F-15 — Revelations don't converge, and the cast rotates instead of deepening.** *(live-play finding, 2026-12-10; evidence §4.2)* NPCs function as entry events, not characters. (a) **Confession economy:** every pressed arrival yields a plot fragment on first engagement (Monroe t4, Stanley t15 → "Commissioner Vane", Bentley t17 → oversight committee, Reid t18), and with the driven persona rolling 20/20 turns, roll-gating is gating-by-nothing. The named culprit never becomes the scene's focus: after Vane is named (t15), turns 16–20 are four more anonymous arrivals. (b) **Cast duality:** the run produced 15 arrivals across two locations and still read as a rotating cast; the owner's historical sessions felt like too *few* characters. Both are true because arrivals never become characters — no recurrence when locations overlap, no relationship accumulation, no pre-history independent of the player. Pack dossiers give each NPC a fragment to surrender; nothing in the loop makes fragments compound.
+
+**F-16 — The world does not react; consequence has nowhere to live.** *(live-play finding, 2026-12-10; evidence §4.2, owner goal below)* Dramatic actions leave no world trace: the t11 warning shot is tracked in inventory (rounds 6→5) and a thread progress entry, then never referenced in narration again — no police, no witnesses, no world fact, no institutional response; the only memory of it (the thread) is culled 9 turns later as "faded from relevance." Seed hooks evaporate the same way (brass casing t1; audit clock t0 — I-19 addendum). The world step is advisory-only by design (writes `beat_candidates`, never state — F-35 ticket), so "the world reacts" currently means "beats the narrator may ignore" (F-06). **Owner goal (2026-12-10):** the world reacts — to the player, to NPCs, and to itself. Gunshot in a crowd → police arrive or something happens; a beaten/injured NPC passes someone → they notice, ask if they're okay, or call it in themselves. Today everything revolves around the player like a carousel.
+
 ### 4.1 Known-defects fence — do not spend critique budget here
 
 Tracked plumbing/render defects, verified but outside loop critique. Listed so they are not re-discovered or mistaken for mechanics:
@@ -145,6 +149,23 @@ Tracked plumbing/render defects, verified but outside loop critique. Listed so t
 - **UI ships unstyled until `make css` runs** — `app.css` is a gitignored Tailwind build output from `app.src.css`; a fresh clone without the build step 404s the stylesheet. Setup gotcha, not a defect.
 - **`list_packs` logs four bogus pool-validation warnings per pack** — it validates manifest-only packs, so every pool reads empty (`pack.py:444`). Log noise; owner deferred; canonical `scripts/validate_packs.py` passes all five packs.
 - Dead-code items **F-01, F-02, F-11** are deliberately left as-is (§1.5): triage them inside the critique, do not re-report as new findings.
+
+### 4.2 Live-session observations — noir-1930s / driven / 20 turns (2026-12-10)
+
+Save: `evals/runs/2026-12-10_e998deae_e998deae/0557_noir-1930s_20t/` · model: gemma-4-26B-A4B-it-oQ4e-mtp via oMLX · ~28 s/turn avg (t20: 33.2 s, 19.5k tokens in) — comfortably inside the 1-minute budget · checkers 31/31 PASS, but several passes are vacuous on this run (`beat_narrative_chain`: "No GM beat to evaluate"; `state_fidelity`: "No inventory or condition changes extracted"; `directive_tone_match` evaluated only the final turn) and `report.md` prints "Duration: 0 ms" — eval-harness notes, deferred per owner 2026-12-10, not loop critique.
+
+Phase cycle ran mechanically correct: SETUP(0–2)→RISING(3–5)→CLIMAX(6–10, convergence-driven)→RESOLUTION(11)→BREATHER(12–13)→RISING(14–20), ending unresolved. The run ends because the anti-stagnation counter fired at scene age 8, not because the story concluded.
+
+Mapped to findings (full evidence in the linked ticket addenda):
+
+- **F-07** — both forced exits (t8, t20) fired `Scene Imperative` at scene age exactly 8; t8 expels a *winning* scene (partial band; player had said "ignore Spallanzani"). Harshness is deliberate (prevents 20-turn fistfight lock-in, especially when losing) but the age counter is blind to winning → **E-6 addendum**.
+- **F-09** — mid-scene renames: Jackson→Monroe (t3/t4), Shaw→Martin (t10/t11, identical description), Nguyen→Glover (t19/t20); duplicate dossiers, three Matthews. No engine/prompt code changes since the Sept rename → model suspect (first gemma-4 run on this stack) → **F-10 addendum**.
+- **F-05** — roll rate 20/20 = 100% vs the 35–45% target; bands 45/10/5/10/20/10 (success/crit-success/partial/setback/fail/crit-fail); roll_starvation coupling never engages.
+- **F-14** — t19 crit_fail realizes as action-success + reinforcements arriving (engine's own outcome_summary says "slamming him against a desk"); 18/20 turns honor the band → **I-25 addendum**.
+- **F-04 / F-13** — thread churn under the arrival rate (~1 thread/turn vs cap 5): reid thread auto-dormanted "untouched for 20 turns" at 1 turn of age; glover thread evicted on its creation turn; shaw confrontation culled 9 turns after the run's only gunshot; the gunshot itself never referenced in narration again → **B-33 addendum** (the `or 0` age-baseline bug class, source-verified at `turn_state.py:157/197/608`), **I-19 addendum**, **F-35 addendum**.
+- **New** — F-15 (revelations don't converge; cast rotates), F-16 (world doesn't react).
+
+What worked: prose quality consistently strong (t10's crit_fail escalation — trip, ledger into the muck, Shaw blocking the gap — is band-faithful noir at its best; t15's Stanley confession is a real payoff moment); state hygiene mostly solid (shot counted in inventory, condition TTL expired on schedule, dedup rejected a 0.85-overlap progress entry); pacing machine mechanically green throughout.
 
 ---
 

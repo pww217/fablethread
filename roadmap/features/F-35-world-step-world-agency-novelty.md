@@ -84,3 +84,9 @@ A GM doesn't just suggest "a complication could happen." A GM:
 - [F-18](../features/F-18-storytell-proactive-npc-agency-gm-beats-redesign.md) — Proactive NPC agency + GM beats redesign (done/speculative, same concern)
 - [I-11](../improvements/I-11-world-step-read-npc-profiles-directly-from-compendium.md) — World step already reads from compendium
 - [I-12](../improvements/I-12-world-step-not-blending-npc-psychological-hints.md) — NPC psychological blending
+
+## Addendum (2026-12-10): live evidence — the world does not react; everything revolves around the player
+
+Run `0557_noir-1930s_20t`: t11 fires a revolver warning shot in a city — inventory tracks it (rounds 6→5), a thread progress entry records it, then the narration never mentions it again. No police, no witnesses, no world fact, no reputation cost. The only memory of the run's most dramatic action is a thread culled 9 turns later ("faded from relevance"). Seed hooks evaporate the same way: the brass casing (the seed's physical link to the corruption) is hidden by an NPC at t1 and never revisited; the "department head audit in twenty minutes" clock appears once (t0 + action pills) and is never paid off or retired — "audit" occurs exactly once in the chronicle.
+
+Owner goal statement (2026-12-10): the world should react — to the player, to NPCs, and to itself. Examples: a gunshot in a crowded place → police arrive or something happens; a beaten/injured NPC passes someone → they notice, ask if they're okay, or call the police themselves. Today everything only reacts to the player and revolves around the player like a carousel. The world step is the intended home, but per the owner it "doesn't work that well": 15 NPC arrivals across two locations in 20 turns produced zero world-side consequence.
