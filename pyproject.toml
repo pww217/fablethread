@@ -12,7 +12,7 @@ dependencies = [
     "httpx==0.29.0",
     "pydantic==2.14.4",
     "sse-starlette==3.8.0",
-    "python-multipart==0.0.36",
+    "python-multipart==0.0.37",
     "openai==2.54.0",
     "faker==40.83.0",
     "pykakasi==2.3.0",
