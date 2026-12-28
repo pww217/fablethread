@@ -31,11 +31,27 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
 
+[tool.ruff.lint]
+# Judgment-heavy debt, tracked in roadmap/improvements/I-48-lint-baseline-deferred.md —
+# not waived: each class needs per-site review (estate pattern, see xanscan).
+ignore = [
+    "BLE001",  # blind `except Exception` (67 sites) — narrow/log per site
+    "SIM102",  # collapsible-if (15)
+    "TRY004",  # exception type for invalid type (9)
+    "RUF059",  # unused unpacked variables (8) — dead-code sweep
+    "PERF102", # dict iteration where values() suffices (4)
+    "SIM103",  # return-the-condition-directly (3)
+    "F841",    # unused variables (2) — dead-code sweep
+    "C408",    # unnecessary dict() call (2)
+    "S112",    # try-except-continue (1) — log per site
+    "S110",    # try-except-pass (1) — log per site
+]
+
 [tool.ruff.lint.isort]
 known-first-party = ["fablethread"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.15"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -58,4 +74,5 @@ dev = [
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "types-pyyaml==6.0.12.20261220",
+    "vulture>=2.16",
 ]

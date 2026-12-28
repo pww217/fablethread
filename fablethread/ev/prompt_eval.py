@@ -285,12 +285,14 @@ def cmd_prompt_eval_narrate_seed(
     # Try seed.json first (cleanest source)
     seed_path = save_dir / "seed.json"
     if seed_path.exists():
-        import yaml as _yaml
         with open(seed_path) as f:
             seed_data = json.load(f)
         seed_state = SeedState.model_validate(seed_data)
     else:
-        # Fall back to state.yaml — extract only SeedState fields
+        # Fall back to state.yaml — extract only SeedState fields.
+        # (yaml import moved here from the seed.json branch, which never
+        # used it — leaving this fallback a NameError at runtime.)
+        import yaml as _yaml
         state_path = save_dir / "state.yaml"
         if not state_path.exists():
             print(f"Error: no seed.json or state.yaml at {save_dir}", file=sys.stderr)
@@ -321,11 +323,11 @@ def cmd_prompt_eval_narrate_seed(
         sys.exit(1)
 
     packs_dir = Path(__file__).parent.parent.parent / "packs"
-    pack = load_pack(pack_id, packs_dir)
+    pack_obj = load_pack(pack_id, packs_dir)
 
     # Build narrate_seed messages
     env = _build_jinja_env(PROMPTS_DIR)
-    messages, ctx = _build_narrate_seed_messages(env, seed_state, pack=pack)
+    messages, ctx = _build_narrate_seed_messages(env, seed_state, pack=pack_obj)
 
     from fablethread.llm_client import chat_with_config as llm_chat
 
@@ -342,7 +344,7 @@ def cmd_prompt_eval_narrate_seed(
         print(f"Error: LLM call failed: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"=== Narrate Seed — {pack.manifest.id} ===\n")
+    print(f"=== Narrate Seed — {pack_obj.manifest.id} ===\n")
     print("--- SYSTEM ---")
     print(messages[0]["content"])
     print()
@@ -653,7 +655,7 @@ def cmd_prompt_eval(flags: dict[str, str], args: list[str]) -> None:
         if len(args) < 2:
             print("Usage: ev.py prompt-eval dump <save-dir> --turn N [--stream STREAM] [--all] [--user-only] [--from-events]", file=sys.stderr)
             sys.exit(1)
-        save_dir = args[1]
+        save_dir = Path(args[1])
         turn = int(flags["turn"]) if "turn" in flags else None
         stream = flags.get("stream", "scene")
         user_only = "user-only" in flags

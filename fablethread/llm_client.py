@@ -33,7 +33,7 @@ _log = logging.getLogger(__name__)
 
 _MOCK_MODE = os.environ.get("MOCK_MODE", "").lower() in ("true", "1", "yes")
 
-_client: dict[str, AsyncOpenAI] | None = None
+_client: dict[tuple[str, str], AsyncOpenAI] | None = None
 
 # Fallback state — module-level singleton for all callers
 # Initialize to far future so fallback doesn't trigger on first call
