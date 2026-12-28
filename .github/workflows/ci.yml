@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # uv is not preinstalled on runner images; uv sync fetches the pinned
+      # CPython (requires-python ==3.15.3) itself.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      # Same gates as local: make check = lint + typecheck + validate-packs +
+      # deadcode. No pytest step: tests/ is a placeholder (README only) — in
+      # this LLM-behavior repo the eval system (evals/, make eval-*) is the
+      # behavioral layer and runs locally, not in CI.
+      - run: uv sync --frozen
+      - run: make check
