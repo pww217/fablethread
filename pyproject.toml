@@ -34,8 +34,15 @@ addopts = "-q"
 [tool.ruff.lint]
 # Judgment-heavy debt, tracked in roadmap/improvements/I-48-lint-baseline-deferred.md —
 # not waived: each class needs per-site review (estate pattern, see xanscan).
+# Ruff's default select does not include these classes, so they are declared
+# here and suppressed by `ignore` until burned down; deleting a rule from
+# `ignore` then turns its enforcement on (ignore beats select).
+extend-select = [
+    "BLE001", "SIM102", "TRY004", "RUF059", "PERF102",
+    "SIM103", "F841", "C408", "S112", "S110",
+]
 ignore = [
-    "BLE001",  # blind `except Exception` (67 sites) — narrow/log per site
+    "BLE001",  # blind `except Exception` (66 sites) — narrow/log per site
     "SIM102",  # collapsible-if (15)
     "TRY004",  # exception type for invalid type (9)
     "RUF059",  # unused unpacked variables (8) — dead-code sweep
