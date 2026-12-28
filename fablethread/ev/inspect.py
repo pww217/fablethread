@@ -9,9 +9,9 @@ from fablethread.ev.events import (
     _count_state_diff,
     _stream_keys,
     _stream_ms,
-    _total_tt,
     _total_tokens_in,
     _total_tokens_out,
+    _total_tt,
 )
 
 

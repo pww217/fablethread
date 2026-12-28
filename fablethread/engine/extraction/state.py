@@ -11,11 +11,11 @@ from fablethread.models import IntentEnvelope, WorldState
 
 
 def _extract_state_messages(
-    env: "Environment",
+    env: Environment,
     narration: str,
     state: WorldState,
     *,
-    intent: "IntentEnvelope | None" = None,
+    intent: IntentEnvelope | None = None,
     turn_no: int = 0,
     pack_inventory: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str]]:

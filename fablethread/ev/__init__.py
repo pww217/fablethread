@@ -13,11 +13,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-if sys.version_info < (3, 13):
-    print(f"Error: ev.py requires Python 3.13+. You are using {sys.version.split()[0]}.", file=sys.stderr)
-    print("Use: .venv/bin/python scripts/debug/ev.py <command>", file=sys.stderr)
-    sys.exit(1)
-
 STREAM_ALIASES: dict[str, str] = {
     "rules": "ruling",
     "ruling": "ruling",
@@ -84,7 +79,7 @@ def main() -> None:
 
     cmd = args[0]
 
-    from fablethread.ev.events import load_events, find_turn
+    from fablethread.ev.events import find_turn, load_events
 
     # Initialize turn_file for commands that need it
     turn_file: Path | None = None
@@ -359,7 +354,11 @@ def main() -> None:
             from fablethread.ev.status import cmd_status
             cmd_status(flags)
         case "eval":
-            from fablethread.ev.eval import cmd_eval_run, cmd_eval_list, cmd_eval_compare
+            from fablethread.ev.eval import (
+                cmd_eval_compare,
+                cmd_eval_list,
+                cmd_eval_run,
+            )
             from fablethread.ev.session_config import resolve_auto_report
 
             if len(args) < 2:

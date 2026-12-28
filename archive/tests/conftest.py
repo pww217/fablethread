@@ -5,15 +5,14 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncIterator
-from typing import Any
-
-import pytest
 
 # ---------------------------------------------------------------------------
 # Render test fixture (shared with Phase 1)
 # ---------------------------------------------------------------------------
-
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 

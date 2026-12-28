@@ -15,16 +15,15 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from sse_starlette.sse import EventSourceResponse
 
-from fablethread.errors import ErrorKind
-from fablethread.models import NPCEntry, WorldState
 from fablethread.engine import (
     format_change_lines,
     narrate_seed,
     prepare_seed,
     run_turn,
 )
-
-from fablethread.pack import PlayerOverrides, load_pack, list_packs, _resolve_pack_dir
+from fablethread.errors import ErrorKind
+from fablethread.models import NPCEntry, WorldState
+from fablethread.pack import PlayerOverrides, _resolve_pack_dir, list_packs, load_pack
 from fablethread.state import (
     init_save_dir,
     load_recent_turns,
@@ -33,6 +32,8 @@ from fablethread.state import (
     remove_last_event,
     save_state,
 )
+
+from .metrics import _turn_log_entries
 from .panels import (
     _debug_context,
     _get_opening,
@@ -43,7 +44,6 @@ from .panels import (
     _load_opening_from_chronicle,
     _load_recent_history,
 )
-from .metrics import _turn_log_entries
 from .tv import _turn_viewer_data
 
 # Import the app module to reference its globals (enables test patching)
@@ -99,7 +99,7 @@ def _apply_seed_to_save_dir(
 def _format_ts(ts_str: str) -> str:
     """Convert UTC ISO string to a human-readable display string."""
     try:
-        dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(ts_str)
         return dt.strftime("%d %b · %I:%M %p UTC").lstrip("0")
     except (ValueError, AttributeError):
         return ts_str  # fallback: return raw if unparseable
@@ -674,7 +674,7 @@ def panel_debug():
 @_app_mod.app.delete("/packs/{pack_id:path}")
 async def delete_pack(pack_id: str):
     # Only allow deleting custom/ or generated/ packs
-    if not (pack_id.startswith("custom/") or pack_id.startswith("generated/")):
+    if not (pack_id.startswith(("custom/", "generated/"))):
         return JSONResponse({"error": "Cannot delete built-in packs"}, status_code=403)
     try:
         pack_dir = _resolve_pack_dir(pack_id, _app_mod.PACKS_DIR)

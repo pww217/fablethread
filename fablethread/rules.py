@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import random
 
-
 from fablethread.models import RulesOutcome
 
 _DIFFICULTY_ORDER = ["trivial", "easy", "normal", "hard", "extreme"]

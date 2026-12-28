@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import logging
 import os
+from enum import Enum
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
-from enum import Enum
 
 from fablethread.errors import ErrorKind
 from fablethread.models import WorldState

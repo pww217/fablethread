@@ -13,8 +13,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
-from fablethread.models import LongTermObjective, InventoryItem, WorldStateFact
-
+from fablethread.models import InventoryItem, LongTermObjective, WorldStateFact
 
 _log = logging.getLogger(__name__)
 
@@ -93,7 +92,7 @@ class SeedStateEnvelope(BaseModel):
     pool_selection: dict[str, Any] | None = None
 
     @model_validator(mode="after")
-    def _derive_arc_origin(self) -> "SeedStateEnvelope":
+    def _derive_arc_origin(self) -> SeedStateEnvelope:
         if not self.arc_origin and self.seed_state.arc_origin:
             object.__setattr__(self, "arc_origin", self.seed_state.arc_origin)
         return self

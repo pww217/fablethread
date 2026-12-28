@@ -6,7 +6,13 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
-from fablethread.models import NPCEntry, SceneExtractResult, StateMerge, StateExtractResult, WorldState
+from fablethread.models import (
+    NPCEntry,
+    SceneExtractResult,
+    StateExtractResult,
+    StateMerge,
+    WorldState,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -31,8 +37,8 @@ class _PostDeltaContext:
 
 def _build_post_delta_context(
     state: WorldState,
-    scene_result: "SceneExtractResult",
-    state_result: "StateExtractResult",
+    scene_result: SceneExtractResult,
+    state_result: StateExtractResult,
 ) -> _PostDeltaContext:
     """Compute this-turn derived context from the two upstream extraction results.
 

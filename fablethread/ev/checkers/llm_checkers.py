@@ -11,7 +11,12 @@ from typing import Any
 
 from fablethread.engine.config import EngineConfig
 from fablethread.ev.checkers import CheckerResult, register_checker
-from fablethread.ev.checkers._llm import _PROMPT_TEMPLATES, _call_llm_checker, _result_from_llm_output, register_prompt_template
+from fablethread.ev.checkers._llm import (
+    _PROMPT_TEMPLATES,
+    _call_llm_checker,
+    _result_from_llm_output,
+    register_prompt_template,
+)
 from fablethread.ev.events import extract_field
 
 _log = logging.getLogger(__name__)

@@ -3,9 +3,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from fablethread.engine._pacing import derive_allowed_beat_types
 from fablethread.ev.checkers import CheckerResult, register_checker
 from fablethread.ev.events import extract_field
-from fablethread.engine._pacing import derive_allowed_beat_types
 
 _log = logging.getLogger(__name__)
 

@@ -17,20 +17,19 @@ import asyncio
 import logging
 import sys
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fablethread.engine.config import EngineConfig, build_engine_config
-from fablethread.engine.seed import prepare_seed, narrate_seed
+from fablethread.engine.seed import narrate_seed, prepare_seed
 from fablethread.engine.turn import run_turn
 from fablethread.errors import LlmcError, LlmcTimeout
-from fablethread.models import TurnResult, WorldState, load_config
-from fablethread.pack import load_pack, list_packs
-from fablethread.state.io import default_world_state, init_save_dir, load_state
-
 from fablethread.ev.persona import resolve_persona
 from fablethread.ev.session_config import load_session_config, resolve_auto_report
+from fablethread.models import TurnResult, WorldState, load_config
+from fablethread.pack import list_packs, load_pack
+from fablethread.state.io import default_world_state, init_save_dir, load_state
 
 _log = logging.getLogger(__name__)
 
@@ -654,9 +653,13 @@ def _llm_session(
     if eval_ and turns_played > 0:
         print()
         print("Running checkers on all turns...")
-        from fablethread.ev.events import load_events
         from fablethread.ev.checkers import list_checkers, run_checkers
-        from fablethread.ev.eval import _store_checker_warnings, _build_rubric_areas, _compute_pass_rate
+        from fablethread.ev.eval import (
+            _build_rubric_areas,
+            _compute_pass_rate,
+            _store_checker_warnings,
+        )
+        from fablethread.ev.events import load_events
 
         events = load_events(save_dir / "events.jsonl")
 
@@ -673,9 +676,13 @@ def _llm_session(
     if auto_report and turns_played > 0:
         print()
         print("Running checkers for auto-report...")
-        from fablethread.ev.events import load_events
         from fablethread.ev.checkers import list_checkers, run_checkers
-        from fablethread.ev.eval import _store_checker_warnings, _build_rubric_areas, _compute_pass_rate
+        from fablethread.ev.eval import (
+            _build_rubric_areas,
+            _compute_pass_rate,
+            _store_checker_warnings,
+        )
+        from fablethread.ev.events import load_events
 
         events = load_events(save_dir / "events.jsonl")
 
@@ -693,8 +700,9 @@ def _llm_session(
             rubric_areas = _build_rubric_areas(checker_results)
             pass_rate = _compute_pass_rate(checker_results)
             report_path = save_dir / "report.md"
+            from datetime import datetime
+
             from jinja2 import Environment, FileSystemLoader
-            from datetime import datetime, timezone
             template_dir = Path("evals/ev-tooling/templates")
             env = Environment(loader=FileSystemLoader(str(template_dir)), keep_trailing_newline=True)
             template = env.get_template("report.md.j2")
@@ -710,10 +718,9 @@ def _llm_session(
                 git_branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
             except Exception:
                 _log.debug("Failed to get git branch")
-                pass
             report_ctx = {
                 "pack": pack or "unknown",
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_at": datetime.now(UTC).isoformat(),
                 "git_sha": git_sha,
                 "git_branch": git_branch,
                 "actual_turns": turns_played,

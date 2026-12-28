@@ -115,8 +115,7 @@ def cmd_state_history(events: list[dict[str, Any]]) -> None:
                     })
 
         if active_conditions:
-            if len(active_conditions) > max_concurrent:
-                max_concurrent = len(active_conditions)
+            max_concurrent = max(max_concurrent, len(active_conditions))
 
     # Track active inventory
     active_inventory: dict[str, int] = {}

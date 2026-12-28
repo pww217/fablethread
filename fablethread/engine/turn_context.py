@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-
-from jinja2 import Environment
 from pathlib import Path
 from typing import Any
+
+from jinja2 import Environment
 
 from fablethread.engine.config import EngineConfig
 from fablethread.models import IntentEnvelope, RulesOutcome, WorldState

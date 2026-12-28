@@ -3,22 +3,31 @@
 from __future__ import annotations
 
 import logging
-import uuid
-from typing import Any, cast
-from hashlib import sha256
-from jinja2 import Environment
-from pathlib import Path
-
 import re
+import uuid
+from hashlib import sha256
+from pathlib import Path
+from typing import Any, cast
 
-from fablethread.engine.config import EngineConfig, _build_jinja_env, _find_json, _render
+from jinja2 import Environment
+
+from fablethread.engine.config import (
+    EngineConfig,
+    _build_jinja_env,
+    _find_json,
+    _render,
+)
 from fablethread.engine.names import generate_name_pool, generate_npc_names
-from fablethread.engine.npc_roster import generate_npc_color, generate_pc_color, generate_item_color
-from fablethread.llm_client import chat_with_config as llm_chat, strip_thinking, trim_messages
+from fablethread.engine.npc_roster import (
+    generate_item_color,
+    generate_npc_color,
+    generate_pc_color,
+)
+from fablethread.errors import ErrorKind, LlmcError, LlmcTimeout
+from fablethread.llm_client import chat_with_config as llm_chat
+from fablethread.llm_client import strip_thinking, trim_messages
 from fablethread.models import InventoryItem, WorldStateFact
-from fablethread.pack import Pack, PlayerOverrides, SeedStateEnvelope, SeedState
-
-from fablethread.errors import ErrorKind, LlmcTimeout, LlmcError
+from fablethread.pack import Pack, PlayerOverrides, SeedState, SeedStateEnvelope
 
 _NPC_PALETTE = [
     "#e06c75", "#c67b40", "#e5c07b", "#7eb8da",
@@ -360,7 +369,7 @@ async def prepare_seed(
         arc = state_envelope.seed_state.long_term_objective
         if arc:
              # Set started_turn to the first player turn (always 1)
-            if getattr(arc, "started_turn") is None:
+            if arc.started_turn is None:
                 object.__setattr__(arc, "started_turn", 1)
             # Enforce hard limits on non-dormant threads and urgency
             non_dormant_threads = [t for t in (arc.threads or []) if not t.dormant]
@@ -374,9 +383,9 @@ async def prepare_seed(
                 object.__setattr__(t, "dormant", True)
                 object.__setattr__(t, "urgency", "background")
                 # Ensure urgency_set_turn is set so urgency decay can track this thread's age
-                if getattr(t, "urgency_set_turn") is None:
+                if t.urgency_set_turn is None:
                     object.__setattr__(t, "urgency_set_turn", 0)
-                if getattr(t, "added_turn") is None:
+                if t.added_turn is None:
                     object.__setattr__(t, "added_turn", 0)
 
             # Force all dormant threads to background urgency (never urgent)
@@ -385,9 +394,9 @@ async def prepare_seed(
                 if current_urgency == "urgent":
                     object.__setattr__(t, "urgency", "background")
                 # Ensure turn tracking is set so decay/expiration passes can age this thread correctly
-                if getattr(t, "urgency_set_turn") is None:
+                if t.urgency_set_turn is None:
                     object.__setattr__(t, "urgency_set_turn", 0)
-                if getattr(t, "added_turn") is None:
+                if t.added_turn is None:
                     object.__setattr__(t, "added_turn", 0)
 
             _log.info(

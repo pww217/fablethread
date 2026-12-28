@@ -7,10 +7,18 @@ from typing import Any
 
 from fablethread.engine.config import EngineConfig
 from fablethread.engine.npc_roster import generate_npc_color
-from fablethread.models import ArcThread, LongTermObjective, NPCEntry, NpcPresence, ProgressEntry, RecordResult, StateMerge, WorldState
+from fablethread.models import (
+    ArcThread,
+    LongTermObjective,
+    NPCEntry,
+    NpcPresence,
+    ProgressEntry,
+    RecordResult,
+    StateMerge,
+    WorldState,
+)
 from fablethread.state import resolve_inventory_remove_target
 from fablethread.state.delta_builder import _merge_arc_update
-
 
 _log = logging.getLogger(__name__)
 

@@ -2,8 +2,8 @@
 
 from .app import (
     app,
-    main,
     config,
+    main,
 )
 
-__all__ = ["app", "main", "config"]
+__all__ = ["app", "config", "main"]

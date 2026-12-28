@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fablethread.engine.config import EngineConfig
 from fablethread.engine._pacing import BEAT_BUCKETS, derive_allowed_beat_types
+from fablethread.engine.config import EngineConfig
 from fablethread.ev.checkers import CheckerResult, register_checker
 from fablethread.ev.events import extract_field, filter_turn_events
 

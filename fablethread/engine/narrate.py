@@ -7,20 +7,20 @@ from typing import TYPE_CHECKING, Any
 
 from jinja2 import Environment
 
-from fablethread.engine.config import _render
-from fablethread.engine.turn_context import _is_cancel_requested
-from fablethread.engine.names import generate_npc_names_split
-from fablethread.engine.npc_roster import build_npc_roster, build_pending_roster_entries
 from fablethread.engine._pacing import (
     _compute_pacing_context,
     _compute_scene_phase,
+    _to_arc_thread,
     compute_convergence_score,
 )
-from fablethread.models import ArcThread, RulesOutcome, WorldState
-from fablethread.engine.hints import compute_arc_pressure_score
-from fablethread.prompts.context import _fmt_progress, _filter_completed_threads
+from fablethread.engine.config import _render
 from fablethread.engine.extraction.utils import _filter_pc_situation
-from fablethread.engine._pacing import _to_arc_thread
+from fablethread.engine.hints import compute_arc_pressure_score
+from fablethread.engine.names import generate_npc_names_split
+from fablethread.engine.npc_roster import build_npc_roster, build_pending_roster_entries
+from fablethread.engine.turn_context import _is_cancel_requested
+from fablethread.models import ArcThread, RulesOutcome, WorldState
+from fablethread.prompts.context import _filter_completed_threads, _fmt_progress
 
 if TYPE_CHECKING:
     from fablethread.engine.turn_context import PacingContext, TurnContext
@@ -37,9 +37,9 @@ def _narrate_messages(
     recent_turns: list[dict[str, Any]] | None = None,
     narrator_rules: list[str] | None = None,
     world_rules: list[str] | None = None,
-    rules_outcome: "RulesOutcome | None" = None,
+    rules_outcome: RulesOutcome | None = None,
     pending_beat: dict[str, Any] | None = None,
-    pacing_context: "PacingContext | None" = None,
+    pacing_context: PacingContext | None = None,
     ages: dict[str, int] | None = None,
     pc_allegiance: str | None = None,
     turn_no: int = 0,
@@ -150,7 +150,7 @@ def _get_resolved_arcs(state: WorldState, turn_no: int, *, ttl: int = 3) -> list
     return result
 
 
-async def _narrate_setup(ctx: "TurnContext") -> tuple[Any, Any, Any, float]:
+async def _narrate_setup(ctx: TurnContext) -> tuple[Any, Any, Any, float]:
     """Build narration context and messages. Returns (pacing_ctx, narr_messages, new_scene, smoothed_convergence)."""
     state = ctx.state
     config = ctx.config

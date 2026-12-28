@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from typing import Any
 
-
 _MOCK_NARRATE = (
     "You step forward into the low-grav berth. The air is thin, the lights flicker. "
     "Your hand terminal buzzes again -- that encrypted pinger won't stop. "

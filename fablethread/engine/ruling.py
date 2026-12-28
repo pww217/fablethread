@@ -4,18 +4,26 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from jinja2 import Environment
 from typing import TYPE_CHECKING, Any
 
+from jinja2 import Environment
 
+from fablethread.engine._pacing import _compute_ages, derive_allowed_beat_types
 from fablethread.engine.config import EngineConfig, _find_json, _render
 from fablethread.engine.extraction import _avg_event_ms
-from fablethread.engine.npc_roster import build_npc_roster
-from fablethread.engine._pacing import _compute_ages, derive_allowed_beat_types
-from fablethread.llm_client import chat_with_config as llm_chat, strip_thinking, trim_messages
-from fablethread.models import ArcThread, Band, IntentEnvelope, RulesCheck, RulesOutcome, WorldState
-from fablethread.rules import resolve_check, build_directive
 from fablethread.engine.extraction.utils import _filter_pc_situation
+from fablethread.engine.npc_roster import build_npc_roster
+from fablethread.llm_client import chat_with_config as llm_chat
+from fablethread.llm_client import strip_thinking, trim_messages
+from fablethread.models import (
+    ArcThread,
+    Band,
+    IntentEnvelope,
+    RulesCheck,
+    RulesOutcome,
+    WorldState,
+)
+from fablethread.rules import build_directive, resolve_check
 
 if TYPE_CHECKING:
     from fablethread.engine.turn_context import TurnContext
@@ -153,7 +161,7 @@ async def _call_ruling(
     return _no_intent, _no_usage, "", parse_error, None
 
 
-async def _ruling_phase(ctx: "TurnContext") -> tuple[Any, Any, dict[str, Any], float, list[tuple[str, Any]]]:
+async def _ruling_phase(ctx: TurnContext) -> tuple[Any, Any, dict[str, Any], float, list[tuple[str, Any]]]:
     """Execute ruling phase. Returns (intent, outcome, metrics, deescalate, phase_events)."""
     config = ctx.config
     state = ctx.state

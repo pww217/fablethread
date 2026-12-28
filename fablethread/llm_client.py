@@ -19,15 +19,15 @@ import logging
 import os
 import re
 import time
+from collections.abc import AsyncIterator, MutableMapping
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator, MutableMapping
-
-from openai import APIConnectionError, AsyncOpenAI
+from typing import Any
 
 import httpx
+from openai import APIConnectionError, AsyncOpenAI
 
-from fablethread.llm_mock import _mock_extract_chat, _mock_stream
 from fablethread.errors import LlmcApiError, LlmcRateLimit, LlmcTimeout
+from fablethread.llm_mock import _mock_extract_chat, _mock_stream
 
 _log = logging.getLogger(__name__)
 
@@ -499,7 +499,12 @@ async def _chat_stream_with_fallback(
                         fallback_exc,
                     )
                     raise
-        raise
+            else:
+                # No fallback configured: propagate the primary stream error.
+                # This bare raise used to sit at function level, outside the
+                # handler (PLE0704), where it could only raise RuntimeError
+                # instead of the original exception.
+                raise
 
 
 def _get_client(base_url: str, api_key: str = "local") -> AsyncOpenAI:

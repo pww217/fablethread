@@ -26,6 +26,7 @@ from fablethread.state.io import (
 from fablethread.state.npcs import (
     touch_compendium_order,
 )
+
 __all__ = [
     "append_chronicle",
     "append_event",
@@ -36,9 +37,9 @@ __all__ = [
     "load_recent_turns",
     "load_state",
     "normalize_inventory_id",
+    "reconcile_delta",
     "remove_last_chronicle_turn",
     "remove_last_event",
-    "reconcile_delta",
     "resolve_inventory_canonical_id",
     "resolve_inventory_remove_target",
     "save_state",

@@ -10,16 +10,14 @@ Phase 3: Schema tests for all typed models (from alignment check plan).
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
-
 from ccya.models import (
     ArcThread,
     Condition,
     ConditionAdd,
     ConditionRemove,
+    IntentEnvelope,
     InventoryItem,
     InventoryUpdate,
-    IntentEnvelope,
     NpcPresence,
     RulesCheck,
     RulesOutcome,
@@ -34,19 +32,19 @@ from ccya.prompts.context import (
     InventoryBlock,
     LastSeenBlock,
     LocationBlock,
-    NPCRosterBlock,
-    NPCRosterEntryBlock,
     NarratorBoundary,
     NarratorSystemBoundary,
-    PlayerBlock,
+    NPCRosterBlock,
+    NPCRosterEntryBlock,
     PacingBlock,
-    StorytellerBoundary,
+    PlayerBlock,
     RulingBoundary,
     SceneExtractBoundary,
     StateExtractBoundary,
+    StorytellerBoundary,
     WorldStateBlock,
 )
-
+from pydantic import ValidationError
 
 # ---------------------------------------------------------------------------
 # Block model tests — Layer 1: valid input acceptance.

@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -54,7 +54,7 @@ def _build_eval_config(
 
 
 def _create_eval_session(scenario: Scenario) -> Path:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     ts = now.strftime("%Y%m%d_%H%M%S")
     rand = uuid.uuid4().hex[:6]
     session_name = f"eval_{scenario.id}_{ts}_{rand}"
@@ -385,7 +385,7 @@ def cmd_eval_run(
 
         report_ctx = {
             "pack": scenario.pack,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "git_sha": git_sha,
             "git_branch": git_branch,
             "actual_turns": len(scenario.turns),

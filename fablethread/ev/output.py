@@ -220,7 +220,7 @@ def format_trace_value(value: Any, field: str) -> str:
                 if not isinstance(item, dict):
                     continue
                 name = _short_item_name(str(item.get("name", item.get("id", "?"))))
-                amt = int((item.get("amount") or 1))
+                amt = int(item.get("amount") or 1)
                 parts.append(f"{name}\u00d7{amt}")
             return ", ".join(parts) if parts else "(empty)"
 

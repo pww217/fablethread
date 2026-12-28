@@ -5,14 +5,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any
 
 from jinja2 import Environment
 
-
+from fablethread.engine._pacing import (
+    derive_allowed_beat_types,
+)
 from fablethread.engine.changes import _summarize_applied, summarize_changes
 from fablethread.engine.config import EngineConfig, _build_jinja_env
 from fablethread.engine.extraction import (
@@ -21,36 +24,35 @@ from fablethread.engine.extraction import (
     _run_extraction_pipeline,
 )
 from fablethread.engine.extraction.context import _PostDeltaContext
-from fablethread.engine._pacing import (
-    derive_allowed_beat_types,
-)
-from fablethread.engine.turn_context import TurnContext, _is_cancel_requested, PacingContext
+from fablethread.engine.narrate import _narrate_setup
+from fablethread.engine.ruling import _ruling_phase
 from fablethread.engine.thread_sanitizer import sanitize_threads
+from fablethread.engine.turn_context import (
+    PacingContext,
+    TurnContext,
+    _is_cancel_requested,
+)
 from fablethread.engine.turn_state import (
     _apply_state_updates,
 )
-from fablethread.engine.ruling import _ruling_phase
-from fablethread.engine.narrate import _narrate_setup
 from fablethread.engine.world import _run_world_step
+from fablethread.errors import ErrorKind, LlmcError, LlmcTimeout
+from fablethread.llm_client import chat as llm_chat
+from fablethread.llm_client import chat_stream as llm_chat_stream
 from fablethread.llm_client import (
-    chat as llm_chat,
-    chat_stream as llm_chat_stream,
     strip_thinking,
     trim_messages,
 )
 from fablethread.models import (
+    IntentEnvelope,
+    RecordResult,
+    RulesOutcome,
+    Scene,
+    SceneExtractResult,
     StateMerge,
     TurnResult,
     WorldState,
-    IntentEnvelope,
-    RulesOutcome,
-    RecordResult,
-    SceneExtractResult,
-    Scene,
 )
-
-from fablethread.errors import ErrorKind, LlmcTimeout, LlmcError
-
 from fablethread.state import (
     append_chronicle,
     append_event,
@@ -100,7 +102,7 @@ async def run_turn(
     actions: list[str] = []
 
     try:
-        from fablethread.server.app import _start_turn, _signal_turn_done
+        from fablethread.server.app import _signal_turn_done, _start_turn
         _turn_lock, _cancel_event, _turn_done_event = _start_turn()
         await _turn_lock.acquire()
 
@@ -710,7 +712,7 @@ def _build_turn_event(
     ruling_event: dict[str, Any],
 ) -> dict[str, Any]:
     """Build the full turn event dict for events.jsonl."""
-    _ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     extraction_event = pctx.extraction_event
     pc = pctx.pc
     scene_data = extraction_event.get("scene")
@@ -778,7 +780,7 @@ def _persist_events(
     Returns (state, prompts_list) so the caller can use the post-bullet state
     for the yielded TurnResult and the async cleanup window.
     """
-    _ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     extraction_event = pctx.extraction_event
 
     # Write stripped prompts to prompts.jsonl
@@ -855,7 +857,7 @@ def _build_turn_result(
         outcome_hint=pc.outcome_hint if pc else None,
         scene_phase=state.scene.scene_phase,
         summary=pc.summary if pc else "",
-        ts=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ts=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         state_snapshot=state,
         post_turn_pending_beat=pctx.saved_beat,
     )
@@ -939,7 +941,7 @@ async def _run_async_cleanup(
         "tokens_out": world_usage.get("tokens_out", 0),
         "ms": round(world_ms, 1),
     }
-    _ts_WORLD = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _ts_WORLD = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     prompts_list.append({
         "ts": _ts_WORLD,
         "trace_id": trace_id,

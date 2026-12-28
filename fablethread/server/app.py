@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
 import asyncio
 import json
-from datetime import datetime, timezone
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -67,7 +67,7 @@ async def _await_turn_done(timeout: float = 30.0) -> bool:
     try:
         await asyncio.wait_for(_turn_done_event.wait(), timeout=timeout)
         return True
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return False
 
 
@@ -191,7 +191,7 @@ def _persist_server_error(exc: Exception, *, kind: str | None = ErrorKind.SERVER
     errors_file = _ensure_errors_file(data_dir)
 
     entry: dict[str, Any] = {
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "level": "ERROR",
         "error_kind": kind,
         "message": str(exc),
@@ -232,7 +232,8 @@ async def server_exception_middleware(request: Request, call_next):
 
 # Import routes so @app.get/@app.post decorators register handlers.
 # Must be after `app` is created to avoid circular import.
-import fablethread.server.routes  # noqa: F401, E402  # late import required by FastAPI route registration (circular if done earlier)
+import fablethread.server.routes  # noqa: F401  # late import required by FastAPI route registration (circular if done earlier)
+
 _jinja_env = Environment(
     loader=FileSystemLoader(str(TEMPLATES_DIR)),
     autoescape=True,

@@ -13,7 +13,6 @@ from typing import Any
 from fablethread.engine.config import EngineConfig
 from fablethread.ev.checkers import CheckerResult
 
-
 _log = logging.getLogger(__name__)
 
 

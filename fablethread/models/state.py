@@ -131,7 +131,7 @@ class WorldState(BaseModel):
     pc_situation_schema: list[dict[str, Any]] = Field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, raw: dict[str, Any]) -> "WorldState":
+    def from_dict(cls, raw: dict[str, Any]) -> WorldState:
         """Validate and coerce raw YAML dict into WorldState.
 
         Handles backward-compat aliases:
@@ -181,85 +181,85 @@ class WorldState(BaseModel):
     # Each mutator returns a new WorldState (immutable pattern). Avoids
     # copy.deepcopy and makes mutation intent explicit at call sites.
 
-    def set_turn(self, turn: int) -> "WorldState":
+    def set_turn(self, turn: int) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"turn": turn})})
 
-    def add_recent_beat(self, beat: dict[str, Any], max_size: int = 5) -> "WorldState":
+    def add_recent_beat(self, beat: dict[str, Any], max_size: int = 5) -> WorldState:
         beats = list(self.meta.recent_beats)
         beats.append(beat)
         beats = beats[-max_size:]
         return self.model_copy(update={"meta": self.meta.model_copy(update={"recent_beats": beats})})
 
-    def add_recent_roll(self, roll: dict[str, Any], max_size: int = 5) -> "WorldState":
+    def add_recent_roll(self, roll: dict[str, Any], max_size: int = 5) -> WorldState:
         rolls = [roll] + list(self.meta.recent_rolls)
         rolls = rolls[:max_size]
         return self.model_copy(update={"meta": self.meta.model_copy(update={"recent_rolls": rolls})})
 
-    def add_prior_history_bullet(self, bullet: str) -> "WorldState":
+    def add_prior_history_bullet(self, bullet: str) -> WorldState:
         history = list(self.meta.prior_history)
         history.append(bullet)
         history = history[-10:]
         return self.model_copy(update={"meta": self.meta.model_copy(update={"prior_history": history})})
 
-    def set_pending_beat(self, beat: dict[str, Any] | None) -> "WorldState":
+    def set_pending_beat(self, beat: dict[str, Any] | None) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"pending_gm_beat": beat})})
 
-    def set_beat_candidates(self, candidates: list[dict[str, Any]]) -> "WorldState":
+    def set_beat_candidates(self, candidates: list[dict[str, Any]]) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"beat_candidates": candidates})})
 
-    def set_last_inventory_change_reason(self, reason: str | None) -> "WorldState":
+    def set_last_inventory_change_reason(self, reason: str | None) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"last_inventory_change_reason": reason})})
 
-    def set_last_condition_change_reason(self, reason: str | None) -> "WorldState":
+    def set_last_condition_change_reason(self, reason: str | None) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"last_condition_change_reason": reason})})
 
-    def set_last_rules_outcome(self, outcome: dict[str, Any] | None) -> "WorldState":
+    def set_last_rules_outcome(self, outcome: dict[str, Any] | None) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"last_rules_outcome": outcome})})
 
-    def set_last_arc_resolve_turn(self, turn: int) -> "WorldState":
+    def set_last_arc_resolve_turn(self, turn: int) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"last_arc_resolve_turn": turn})})
 
-    def set_smoothed_convergence(self, score: float) -> "WorldState":
+    def set_smoothed_convergence(self, score: float) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"smoothed_convergence": score})})
 
-    def set_compendium_touch_order(self, order: list[str]) -> "WorldState":
+    def set_compendium_touch_order(self, order: list[str]) -> WorldState:
         return self.model_copy(update={"meta": self.meta.model_copy(update={"compendium_touch_order": order})})
 
-    def set_world_state(self, facts: list[dict[str, Any]]) -> "WorldState":
+    def set_world_state(self, facts: list[dict[str, Any]]) -> WorldState:
         return self.model_copy(update={"scene": self.scene.model_copy(update={"world_state": facts})})
 
-    def expire_world_state_facts(self, expired_ids: list[str]) -> "WorldState":
+    def expire_world_state_facts(self, expired_ids: list[str]) -> WorldState:
         facts = [f for f in self.scene.world_state if not (isinstance(f, dict) and f.get("id") in expired_ids)]
         return self.model_copy(update={"scene": self.scene.model_copy(update={"world_state": facts})})
 
-    def set_scene_phase(self, phase: str, **kwargs: Any) -> "WorldState":
+    def set_scene_phase(self, phase: str, **kwargs: Any) -> WorldState:
         scene = self.scene.model_copy(update={"scene_phase": phase, **kwargs})
         return self.model_copy(update={"scene": scene})
 
-    def set_scene(self, scene: Scene) -> "WorldState":
+    def set_scene(self, scene: Scene) -> WorldState:
         return self.model_copy(update={"scene": scene})
 
-    def add_npc(self, npc_id: str, entry: NPCEntry) -> "WorldState":
+    def add_npc(self, npc_id: str, entry: NPCEntry) -> WorldState:
         npcs = dict(self.compendium.npcs)
         npcs[npc_id] = entry
         return self.model_copy(update={"compendium": self.compendium.model_copy(update={"npcs": npcs})})
 
-    def update_npc(self, npc_id: str, **kwargs: Any) -> "WorldState":
+    def update_npc(self, npc_id: str, **kwargs: Any) -> WorldState:
         npcs = dict(self.compendium.npcs)
         if npc_id in npcs:
             npcs[npc_id] = npcs[npc_id].model_copy(update=kwargs)
         return self.model_copy(update={"compendium": self.compendium.model_copy(update={"npcs": npcs})})
 
-    def add_condition(self, condition: Condition) -> "WorldState":
+    def add_condition(self, condition: Condition) -> WorldState:
         conditions = list(self.pc.conditions)
         conditions.append(condition)
         return self.model_copy(update={"pc": self.pc.model_copy(update={"conditions": conditions})})
 
-    def remove_condition(self, condition_id: str) -> "WorldState":
+    def remove_condition(self, condition_id: str) -> WorldState:
         conditions = [c for c in self.pc.conditions if c.id != condition_id]
         return self.model_copy(update={"pc": self.pc.model_copy(update={"conditions": conditions})})
 
-    def expire_conditions(self, expired_ids: list[str] | None = None) -> "WorldState":
+    def expire_conditions(self, expired_ids: list[str] | None = None) -> WorldState:
         """Decrement turns_remaining on all conditions, remove expired.
 
         If expired_ids is provided, only those IDs are decremented/removed.
@@ -322,7 +322,7 @@ class ArcThread(BaseModel):
         return data
 
     @model_validator(mode="after")
-    def _dormant_not_urgent(self) -> "ArcThread":
+    def _dormant_not_urgent(self) -> ArcThread:
         if self.dormant and self.urgency == "urgent":
             self.urgency = "background"
         return self

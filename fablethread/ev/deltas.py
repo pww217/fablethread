@@ -13,9 +13,9 @@ from fablethread.ev.events import (
     _has_retries,
     _parse_ruling_intent,
     _stream_keys,
-    _total_tt,
     _total_tokens_in,
     _total_tokens_out,
+    _total_tt,
     _try_parse_json,
     extract_extraction_context,
 )
@@ -419,7 +419,7 @@ def _show_dice(events: list[dict[str, Any]]) -> None:
         final_s = str(r["final_total"]) if r["final_total"] is not None else "?"
         mods = f"stat:{r['stat_mod']:+d} diff:{r['diff_mod']:+d}"
         print(
-            f"{r['turn']:>4} | {str(r['skill']):<12} | {str(r['difficulty']):<12} | {dice_str:<12} | {raw_s} \u2192 {final_s:<9} | {str(r['band']):<14} | {mods}"
+            f"{r['turn']:>4} | {r['skill']!s:<12} | {r['difficulty']!s:<12} | {dice_str:<12} | {raw_s} \u2192 {final_s:<9} | {r['band']!s:<14} | {mods}"
         )
 
     print()

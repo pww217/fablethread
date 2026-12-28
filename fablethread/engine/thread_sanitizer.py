@@ -13,7 +13,15 @@ from jinja2 import Environment
 
 from fablethread.engine.config import EngineConfig, _build_jinja_env, _find_json
 from fablethread.llm_client import chat_with_config as llm_chat
-from fablethread.models import ArcThread, LongTermObjective, ProgressEntry, SanitizedWorldStateFact, ThreadResolution, ThreadUpdate, WorldState
+from fablethread.models import (
+    ArcThread,
+    LongTermObjective,
+    ProgressEntry,
+    SanitizedWorldStateFact,
+    ThreadResolution,
+    ThreadUpdate,
+    WorldState,
+)
 from fablethread.state.chronicle import append_event, load_last_narration
 
 _log = logging.getLogger(__name__)

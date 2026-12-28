@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any
 
 from fablethread.engine.config import EngineConfig, _find_json
-from fablethread.llm_client import chat_with_config as llm_chat, strip_thinking
+from fablethread.llm_client import chat_with_config as llm_chat
+from fablethread.llm_client import strip_thinking
 from fablethread.models import CompendiumNpcAdd, CompendiumNpcUpdate
 
 _log = logging.getLogger(__name__)
@@ -86,10 +87,10 @@ def _capitalize_inventory_names(items: list[Any]) -> None:
 
 
 def _dedup_compendium_update(
-    proposed: "CompendiumNpcAdd | CompendiumNpcUpdate",
+    proposed: CompendiumNpcAdd | CompendiumNpcUpdate,
     existing_npcs: list[dict[str, Any]],
     existing_ids: set[str] | None = None,
-) -> "CompendiumNpcAdd | CompendiumNpcUpdate":
+) -> CompendiumNpcAdd | CompendiumNpcUpdate:
     """
     If proposed.name matches any existing NPC's name (case-insensitive),
     redirect proposed.id to the existing NPC's id. If proposed.id already
@@ -192,7 +193,7 @@ def _parse_stream_result(raw: str, model_cls: type, strip_keys: tuple[str, ...] 
 
 async def _call_stream(
     messages: list[dict[str, Any]],
-    config: "EngineConfig",
+    config: EngineConfig,
     trace_id: str,
     phase: str,
     model_cls: type[Any],

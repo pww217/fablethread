@@ -10,8 +10,8 @@ from typing import Any
 from jinja2 import Environment
 from pydantic import ValidationError
 
-from fablethread.engine.config import EngineConfig, _render
 from fablethread.engine._pacing import derive_allowed_beat_types
+from fablethread.engine.config import EngineConfig, _render
 from fablethread.engine.npc_roster import build_npc_roster
 from fablethread.llm_client import chat_with_config as llm_chat
 from fablethread.models import GMBeat, WorldState

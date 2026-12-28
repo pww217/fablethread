@@ -13,12 +13,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-
 from fablethread.models import (
     ArcThread,
     Condition,
-    InventoryItem,
     IntentEnvelope,
+    InventoryItem,
     LongTermObjective,
     ProgressEntry,
     RulesOutcome,
@@ -104,7 +103,7 @@ def _fmt_progress(progress: Any) -> list[str]:
     return result
 
 
-def _filter_completed_threads(arc: "LongTermObjective", turn_no: int, ttl: int = 3) -> list[dict[str, Any]]:
+def _filter_completed_threads(arc: LongTermObjective, turn_no: int, ttl: int = 3) -> list[dict[str, Any]]:
     """Filter completed threads by TTL — only include recent ones."""
     raw_threads = list(arc.completed_threads)
     result: list[dict[str, Any]] = []

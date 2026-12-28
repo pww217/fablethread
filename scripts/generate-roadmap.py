@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Generate roadmap summary files from YAML frontmatter."""
-from pathlib import Path
-import yaml
-import sys
-import tempfile
 import os
 import re
 import shutil
+import sys
+import tempfile
 from datetime import datetime, timedelta
+from pathlib import Path
+
+import yaml
 
 ROADMAP_DIR = Path("roadmap")
 BUGS_DIR = ROADMAP_DIR / "bugs"

@@ -19,17 +19,19 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from fablethread.engine.config import build_engine_config, _build_jinja_env, _render
-from fablethread.models import load_config
-from fablethread.pack import load_pack
+from fablethread.engine.config import _build_jinja_env, _render, build_engine_config
+from fablethread.engine.names import generate_npc_names_split
+from fablethread.engine.npc_roster import build_pending_roster_entries
+from fablethread.engine.seed import (
+    _build_narrate_seed_messages,
+    _build_prepare_seed_messages,
+)
 from fablethread.ev.checkers import CheckerResult
 from fablethread.ev.events import find_turn, load_events, load_prompts
 from fablethread.ev.prompt_context import build_prompt_context
 from fablethread.ev.scenario import PromptEvalScenario, load_prompt_scenario
-from fablethread.engine.seed import _build_prepare_seed_messages, _build_narrate_seed_messages
-from fablethread.pack import SeedState
-from fablethread.engine.names import generate_npc_names_split
-from fablethread.engine.npc_roster import build_pending_roster_entries
+from fablethread.models import load_config
+from fablethread.pack import SeedState, load_pack
 
 PROMPTS_DIR = str(Path(__file__).parent.parent / "prompts")
 
@@ -466,7 +468,6 @@ def cmd_prompt_eval_call(
                 for line in finding["diff"].splitlines():
                     print(f"    {line}")
 
-    return
 
 
 def _run_golden_match(output: str, golden_path: str | None) -> CheckerResult:

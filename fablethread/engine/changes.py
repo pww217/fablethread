@@ -7,7 +7,6 @@ from typing import Any
 
 from fablethread.models import WorldState
 
-
 _NOTEBOOK_EMOJI = "📓"
 _ARC_EMOJI = "🏁"
 

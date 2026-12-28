@@ -6,8 +6,9 @@ import hashlib
 import logging
 from typing import Any
 
-from fablethread.state.utils import is_named as _is_named, strip_non_ascii as _strip_non_ascii
 from fablethread.models import NpcPresence
+from fablethread.state.utils import is_named as _is_named
+from fablethread.state.utils import strip_non_ascii as _strip_non_ascii
 
 _log = logging.getLogger(__name__)
 

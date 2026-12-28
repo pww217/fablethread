@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fablethread.state import load_state
+
 from .metrics import _fmt_tokens_exact
 from .tv_mirror import _STREAMS, STREAM_BY_KEY, _get_nested
 
@@ -56,7 +57,7 @@ def _tv_label(x: dict[str, Any]) -> str:
         val = x.get(key)
         if val and isinstance(val, str):
             return val[:60]
-    return str(list(x.values())[0])[:60] if x else ""
+    return str(next(iter(x.values())))[:60] if x else ""
 
 
 def _tv_parse_json_blob(raw: Any) -> dict[str, Any] | None:

@@ -12,7 +12,7 @@ from fablethread.engine.extraction.context import _PostDeltaContext
 from fablethread.engine.extraction.utils import _filter_evicted_threads
 from fablethread.engine.narrate import _get_resolved_arcs
 from fablethread.models import ArcThread, LongTermObjective, WorldState
-from fablethread.prompts.context import _fmt_progress, _filter_completed_threads
+from fablethread.prompts.context import _filter_completed_threads, _fmt_progress
 
 _log = logging.getLogger(__name__)
 

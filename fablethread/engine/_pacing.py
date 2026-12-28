@@ -8,7 +8,6 @@ This module encapsulates the beat constraint table in Python so both
 from __future__ import annotations
 
 import logging
-
 from typing import Any
 
 from fablethread.engine.config import EngineConfig
@@ -315,7 +314,7 @@ def _compute_scene_phase(
     )
 
 
-def _to_arc_thread(t: Any) -> "ArcThread | None":
+def _to_arc_thread(t: Any) -> ArcThread | None:
     """Convert t to ArcThread if possible, return None on failure."""
     if isinstance(t, ArcThread):
         return t

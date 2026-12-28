@@ -11,7 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from ccya.engine.config import _build_jinja_env, _render
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]

@@ -9,14 +9,22 @@ import copy
 import logging
 from typing import Any
 
-from fablethread.state.utils import strip_non_ascii as _strip_non_ascii
 from fablethread.errors import ErrorKind
-from fablethread.models import Condition, InventoryItem, LongTermObjective, NpcPresence, SceneExtractResult, StateMerge, WorldState
+from fablethread.models import (
+    Condition,
+    InventoryItem,
+    LongTermObjective,
+    NpcPresence,
+    SceneExtractResult,
+    StateMerge,
+    WorldState,
+)
 from fablethread.state.inventory import (
     _fuzzy_match_inventory,
     resolve_inventory_canonical_id,
     resolve_inventory_remove_target,
 )
+from fablethread.state.utils import strip_non_ascii as _strip_non_ascii
 
 _DEFAULT_CONDITION_TTL = 10
 

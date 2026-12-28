@@ -4,7 +4,7 @@ import logging
 from typing import Any
 
 from fablethread.ev.checkers import CheckerResult, register_checker
-from fablethread.rules import compute_band, VALID_SKILLS, DIFFICULTY_MOD
+from fablethread.rules import DIFFICULTY_MOD, VALID_SKILLS, compute_band
 
 _log = logging.getLogger(__name__)
 

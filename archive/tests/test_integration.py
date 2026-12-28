@@ -14,7 +14,6 @@ from typing import Any
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Helpers: scenario discovery, loading, FakeLLM response generation
 # ---------------------------------------------------------------------------

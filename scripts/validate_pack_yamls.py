@@ -1,7 +1,8 @@
 """Validate all YAML files in packs/ parse correctly. Exit 1 on failure."""
-from pathlib import Path
-import yaml
 import sys
+from pathlib import Path
+
+import yaml
 
 errors: list[tuple[str, str]] = []
 for f in sorted(Path("packs").rglob("*.yaml")):

@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fablethread.state.utils import is_named as _is_named, strip_non_ascii as _strip_non_ascii
 from fablethread.models import NPCEntry, NpcPresence, SceneExtractResult, WorldState
 from fablethread.state.inventory import normalize_inventory_id
+from fablethread.state.utils import is_named as _is_named
+from fablethread.state.utils import strip_non_ascii as _strip_non_ascii
 
 _log = logging.getLogger(__name__)
 

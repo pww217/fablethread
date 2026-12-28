@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate release notes with correct git ranges and dates."""
 
-import subprocess
 import re
+import subprocess
 from pathlib import Path
 
 RELEASES_DIR = Path("docs/releases")

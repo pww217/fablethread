@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
-import json
 from pathlib import Path
 from typing import Any
+
 from fablethread.models import WorldState
 from fablethread.state import load_last_narration, load_state
 
@@ -18,7 +19,7 @@ _log = logging.getLogger(__name__)
 _app = sys.modules["fablethread.server.app"]
 
 
-def _load_current_state() -> "WorldState":
+def _load_current_state() -> WorldState:
     state = load_state(_app.SAVE_DIR)
     _log.debug("_load_current_state meta.turn=%s", state.meta.turn)
     return state

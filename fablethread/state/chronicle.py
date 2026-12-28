@@ -34,8 +34,7 @@ def append_prompts(save_dir: Path, prompts: list[dict[str, Any]]) -> None:
     try:
         save_dir.mkdir(parents=True, exist_ok=True)
         with open(path, "a") as f:
-            for p in prompts:
-                f.write(json.dumps(p, default=str) + "\n")
+            f.writelines(json.dumps(p, default=str) + "\n" for p in prompts)
     except Exception as e:
         _log.error(
             "PROMPTS_APPEND_FAILED path=%s error=%s",

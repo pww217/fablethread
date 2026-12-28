@@ -13,7 +13,6 @@ from fablethread.ev.events import (
     is_compaction_event,
     load_state_yaml,
 )
-
 from fablethread.ev.output import (
     _describe_collection_change,
     _shorten_value,
@@ -150,17 +149,7 @@ def cmd_trace(
                         print("     " + (" " * 6) + "\u2190 " + extra)
                 else:
                     print(line)
-            elif prev_value is not None and not _values_equal(prev_value, value):
-                if formatted != "(no data)":
-                    print(f"  {turn} | {formatted}")
-                else:
-                    print(f"  {turn} | (no data)")
-            elif prev_value is None and not _values_equal(value, first_val):
-                if formatted != "(no data)":
-                    print(f"  {turn} | {formatted}")
-                else:
-                    print(f"  {turn} | (no data)")
-            elif prev_value is None and _values_equal(value, first_val):
+            elif prev_value is not None and not _values_equal(prev_value, value) or prev_value is None and not _values_equal(value, first_val) or prev_value is None and _values_equal(value, first_val):
                 if formatted != "(no data)":
                     print(f"  {turn} | {formatted}")
                 else:
@@ -1168,8 +1157,8 @@ def _diff_inventory(section: str, before: list[dict[str, Any]], after: list[dict
 
     if not added and not removed:
         for iid in common:
-            ba = int((bm[iid].get("amount") or 1))
-            aa = int((am[iid].get("amount") or 1))
+            ba = int(bm[iid].get("amount") or 1)
+            aa = int(am[iid].get("amount") or 1)
             if ba != aa:
                 bname = bm[iid].get("name", "") if isinstance(bm[iid], dict) else ""
                 amt_changes.append({"kind": "changed", "label": f"{iid} {bname}: \u00d7{ba} \u2192 \u00d7{aa}"})
@@ -1179,7 +1168,7 @@ def _diff_inventory(section: str, before: list[dict[str, Any]], after: list[dict
     for iid in added:
         item = am[iid]
         name = item.get("name", "") if isinstance(item, dict) else ""
-        amt = int((item.get("amount") or 1))
+        amt = int(item.get("amount") or 1)
         label = f"+{iid}"
         if name:
             label += f" {name} \u00d7{amt}"
@@ -1188,7 +1177,7 @@ def _diff_inventory(section: str, before: list[dict[str, Any]], after: list[dict
     for iid in removed:
         item = bm[iid]
         name = item.get("name", "") if isinstance(item, dict) else ""
-        amt = int((item.get("amount") or 1))
+        amt = int(item.get("amount") or 1)
         label = f"-{iid}"
         if name:
             label += f" {name} \u00d7{amt}"
@@ -1279,7 +1268,7 @@ def _print_unchanged_inventory(before: list[dict[str, Any]], after: list[dict[st
     for iid in common_ids:
         item = bm[iid]
         name = item.get("name", "") if isinstance(item, dict) else ""
-        amt = int((item.get("amount") or 1))
+        amt = int(item.get("amount") or 1)
         label = f"{iid}"
         if name:
             label += f" {name} \u00d7{amt}"
@@ -1311,7 +1300,7 @@ def _format_diff_output(
     if not any(r["kind"] == "changed" for r in diff_results):
         if not intermediate_changes:
             print()
-            print("(no changes detected between turn {} and turn {})".format(turn_a, turn_b))
+            print(f"(no changes detected between turn {turn_a} and turn {turn_b})")
             return
 
     sections_order = ["Inventory", "Conditions", "Location"]

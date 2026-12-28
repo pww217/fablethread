@@ -13,21 +13,30 @@ from typing import Any
 from jinja2 import Environment
 
 from fablethread.engine.config import EngineConfig
-from fablethread.engine.extraction.context import _PostDeltaContext, _build_post_delta_context
+from fablethread.engine.extraction.context import (
+    _build_post_delta_context,
+    _PostDeltaContext,
+)
+from fablethread.engine.extraction.record import _record_messages
 from fablethread.engine.extraction.scene import _extract_scene_messages
 from fablethread.engine.extraction.state import _extract_state_messages
-from fablethread.engine.extraction.record import _record_messages
-from fablethread.engine.extraction.utils import _avg_event_ms, _call_stream, _capitalize_inventory_names, _context_meta, _dedup_compendium_update
+from fablethread.engine.extraction.utils import (
+    _avg_event_ms,
+    _call_stream,
+    _capitalize_inventory_names,
+    _context_meta,
+    _dedup_compendium_update,
+)
 from fablethread.errors import ErrorKind, LlmcTimeout
 from fablethread.llm_client import trim_messages
 from fablethread.models import (
     CompendiumNpcAdd,
     CompendiumNpcUpdate,
     IntentEnvelope,
-    SceneExtractResult,
-    StateMerge,
-    StateExtractResult,
     RecordResult,
+    SceneExtractResult,
+    StateExtractResult,
+    StateMerge,
     WorldState,
 )
 
@@ -96,7 +105,7 @@ async def _run_extraction_stream(
         _log.warning(
             "%s LLM timeout", variant.name, extra={"error_kind": ErrorKind.LLM_TIMEOUT, "trace_id": trace_id},
         )
-        extraction_event = {**{"skipped": True, "tokens_in": 0, "tokens_out": 0, "ms": 0, "attempts": 0, "retry_errors": []}, "error": str(exc)}
+        extraction_event = {"skipped": True, "tokens_in": 0, "tokens_out": 0, "ms": 0, "attempts": 0, "retry_errors": [], "error": str(exc)}
         result = variant.result_type()
     except Exception as exc:
         if variant.fatal:
@@ -107,7 +116,7 @@ async def _run_extraction_stream(
         _log.warning(
             "%s failed: %s", variant.name, exc, extra={"error_kind": ErrorKind.TURN_PROCESSING_FAILED, "trace_id": trace_id},
         )
-        extraction_event = {**{"skipped": True, "tokens_in": 0, "tokens_out": 0, "ms": 0, "attempts": 0, "retry_errors": []}, "error": str(exc)}
+        extraction_event = {"skipped": True, "tokens_in": 0, "tokens_out": 0, "ms": 0, "attempts": 0, "retry_errors": [], "error": str(exc)}
         result = variant.result_type()
 
     _log.debug(
@@ -142,19 +151,19 @@ async def _run_extraction_stream(
 
 
 async def _run_extraction_pipeline(
-    env: "Environment",
+    env: Environment,
     state: WorldState,
     narration: str,
     *,
-    intent: "IntentEnvelope | None" = None,
-    config: "EngineConfig",
+    intent: IntentEnvelope | None = None,
+    config: EngineConfig,
     trace_id: str,
     turn_no: int,
     band: str = "",
     recent_turns: list[dict[str, Any]] | None = None,
     packing: dict[str, Any] | None = None,
     save_dir: Path = Path("."),
-) -> "AsyncIterator[tuple[str, Any] | tuple['StateMerge', list[str], str, dict[str, Any], 'RecordResult', 'SceneExtractResult', '_PostDeltaContext']]":
+) -> AsyncIterator[tuple[str, Any] | tuple[StateMerge, list[str], str, dict[str, Any], RecordResult, SceneExtractResult, _PostDeltaContext]]:
     _log.debug("extraction.pipeline.start trace_id=%s turn_no=%d", trace_id, turn_no)
     """Run the three extraction streams in sequence.
 
@@ -288,7 +297,7 @@ async def _run_extraction_pipeline(
 
 
 async def _scene_stream(
-    state: WorldState, env: "Environment", narration: str,
+    state: WorldState, env: Environment, narration: str,
     turn_no: int, config: EngineConfig, trace_id: str,
     container: _ExtractionAccumulator, save_dir: Path = Path("."),
 ) -> AsyncIterator[tuple[str, Any]]:
@@ -311,8 +320,8 @@ async def _scene_stream(
 
 
 async def _state_stream(
-    state: WorldState, env: "Environment", narration: str,
-    intent: "IntentEnvelope | None", turn_no: int, packing: dict[str, Any] | None,
+    state: WorldState, env: Environment, narration: str,
+    intent: IntentEnvelope | None, turn_no: int, packing: dict[str, Any] | None,
     config: EngineConfig, trace_id: str,
     container: _ExtractionAccumulator, save_dir: Path = Path("."),
 ) -> AsyncIterator[tuple[str, Any]]:
@@ -344,7 +353,7 @@ async def _state_stream(
 
 
 async def _record_stream(
-    state: WorldState, env: "Environment", narration: str,
+    state: WorldState, env: Environment, narration: str,
     scene_result: SceneExtractResult, state_result: StateExtractResult,
     turn_no: int, config: EngineConfig, trace_id: str,
     band: str, recent_turns: list[dict[str, Any]] | None,

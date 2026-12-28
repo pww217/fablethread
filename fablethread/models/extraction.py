@@ -8,8 +8,17 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from fablethread.models.state import (
-    ArcThread, ArcResolution, LongTermObjective, ConditionAdd, ConditionRemove,
-    InventoryItem, InventoryRemove, InventoryUpdate, LocationRef, ThreadResolution, ThreadUpdate,
+    ArcResolution,
+    ArcThread,
+    ConditionAdd,
+    ConditionRemove,
+    InventoryItem,
+    InventoryRemove,
+    InventoryUpdate,
+    LocationRef,
+    LongTermObjective,
+    ThreadResolution,
+    ThreadUpdate,
 )
 
 _log = logging.getLogger(__name__)
@@ -138,19 +147,19 @@ class StateExtractResult(BaseModel):
     model_config = {"extra": "ignore"}
 
     @model_validator(mode="after")
-    def _validate_condition_reason(self) -> "StateExtractResult":
+    def _validate_condition_reason(self) -> StateExtractResult:
         if (self.pc_condition_add or self.pc_condition_remove) and not self.condition_change_reason:
             raise ValueError("condition_change_reason is required when condition changes are present")
         return self
 
     @model_validator(mode="after")
-    def _validate_location_reason(self) -> "StateExtractResult":
+    def _validate_location_reason(self) -> StateExtractResult:
         if self.location_change and not self.location_change_reason:
             raise ValueError("location_change_reason is required when location_change is emitted")
         return self
 
     @model_validator(mode="after")
-    def _validate_inventory_reason(self) -> "StateExtractResult":
+    def _validate_inventory_reason(self) -> StateExtractResult:
         if (self.inventory_add or self.inventory_remove or self.inventory_update) and not self.inventory_change_reason:
             raise ValueError("inventory_change_reason is required when inventory changes are present")
         return self
@@ -242,13 +251,13 @@ class RecordResult(BaseModel):
         return coerced
 
     @model_validator(mode="after")
-    def _nullify_empty_arc_resolve(self) -> "RecordResult":
+    def _nullify_empty_arc_resolve(self) -> RecordResult:
         if isinstance(self.arc_resolve, dict) and not self.arc_resolve:
             self.arc_resolve = None
         return self
 
     @model_validator(mode="after")
-    def _nullify_empty_thread_add(self) -> "RecordResult":
+    def _nullify_empty_thread_add(self) -> RecordResult:
         if isinstance(self.thread_add, dict) and not self.thread_add:
             self.thread_add = None
         return self
@@ -269,7 +278,7 @@ class RecordResult(BaseModel):
         return out
 
     @model_validator(mode="after")
-    def _warn_empty_actions(self) -> "RecordResult":
+    def _warn_empty_actions(self) -> RecordResult:
         if not self.actions:
             _log.debug(
                 "record.actions is empty — LLM omitted field or returned []",

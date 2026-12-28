@@ -20,9 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import jinja2
-
 from ccya.prompts.context import TEMPLATE_CONTRACTS
-
 
 _BUILTIN_FILTERS = frozenset({
     "abs", "attr", "batch", "bool", "capitalize", "center", "count", "d",
