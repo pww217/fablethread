@@ -1,0 +1,7 @@
+id: backend-check-narrate
+description: "Backend check: narrate turn 11 of the 2026-12-10 noir run on two model servers, for comparison"
+save: evals/runs/2026-12-10_e998deae_e998deae/0557_noir-1930s_20t
+turn: 11
+stream: narrate
+temp: 0.0
+checks: []

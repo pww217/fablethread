@@ -4,7 +4,7 @@
 > **Related tickets:**
 > - [F-35: World step — world agency and novelty](../../roadmap/features/F-35-world-step-world-agency-novelty.md) — the baseline and ablation give this ticket its first numbers
 > - [I-33: Narrator context optimization](../../roadmap/improvements/I-33-optimize-narrator-context-world-inspiration-arc.md) — unchanged by this design
-> - [B-56: Base URL slash normalization](../../roadmap/bugs/B-56-base-url-slash-normalization.md) — not fixed here; its workaround is built into Step 7
+> - [B-56: Base URL slash normalization](../../roadmap/bugs/B-56-base-url-slash-normalization.md) — fixed first, as Step 0 of the Implementation Layer
 > - [I-49: Eval scorecard, World-step switch, baseline](../../roadmap/improvements/I-49-eval-scorecard-baseline.md) — the ticket for this design
 
 ## Problem
@@ -60,7 +60,7 @@ These were decided by the owner on 2026-12-27 and 2026-12-28. Do not reopen them
     | Mac (MLX) | noir-1930s, space-western | 2 pairings × 3 runs = 6 |
     | Joseph (LM Studio) | zombie-survival, golden-piracy, allied-ww2 | 3 pairings × 3 runs = 9 |
 
-    The two servers compress the model in different ways, so it is not known how alike their outputs are. Step 7 begins with a check whose results are saved and shown to the owner. The server is recorded in every run, so the Mac's pairings can be repeated on Joseph later (6 runs) if the owner judges the two servers too different.
+    The two servers compress the model in different ways, so it is not known how alike their outputs are. Before any run, Step 7b sends the same two engine prompts to both servers and the agent doing the work judges the replies. If they are judged different, every run goes to Joseph, one at a time. The server is recorded in every run either way.
 
 ## Design Principles
 
@@ -181,8 +181,8 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 | LLM judges | The judge model is the same model that wrote the narration. | Recorded in the report. Owner spot-checks of judge quotes are the check on this. |
 | `.gitignore` | `evals/runs/2026-*/` is ignored, so run data is never committed and can be lost (the October runs already were). | The baseline's `SCORECARD.md` and each `scorecard.md` are copied to `evals/reports/baseline-2026-12/`, which is tracked. |
 | LLM fallback server | `llm.fallback_host` in `config.yaml` lets the engine send a failed request to a second server, which may hold a different model. | It is empty in `config.yaml`, so a failing server stops the run with an error instead. Never set it for an eval run. |
-| Server address form | Bug B-56: an address ending in a slash is turned into a broken address by `_get_client`. | The `--host` value is always written in full, ending in `/v1`, with no trailing slash. |
-| Two servers, one model | The Mac and Joseph compress the same weights differently, so their outputs may differ in style or quality. | A pairing never mixes servers (Decision 10). The server is recorded per run and shown in every report table. The check in Step 7 is saved for the owner. |
+| Server address form | Bug B-56: an address ending in a slash is turned into a broken address by `_get_client`. | Fixed first, in Step 0. The `--host` values in this doc are also written in full, ending in `/v1`. |
+| Two servers, one model | The Mac and Joseph compress the same weights differently, so their outputs may differ in style or quality. | A pairing never mixes servers (Decision 10). The server is recorded per run and shown in every report table. Step 7b compares the two servers before any run and records a verdict. |
 | Mac shared with the supervising agent | The agent that starts the runs may itself use the Mac's model server, so a run on the Mac can be slower while the agent is working. | Latency is not measured, so slower runs do not change the results. Only speed is affected. |
 | Untracked files in the repository | `scripts/debug/model_bench.py`, `scripts/debug/mtp_bench.py` and `.openchamber/` are untracked and are not part of this work, so `git status --porcelain` is never empty and `git_dirty` reads `true` in every run. | Ignore those files and never delete or commit them. Check for changes with `git status --porcelain --untracked-files=no`. The `git_sha` in `run-meta.yaml` identifies the code. |
 
@@ -193,7 +193,7 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 3. **Risk:** the judge's answers do not match what a person would see. **Mitigation:** every judged value carries its quote, and every measure is marked provisional until the owner's ratings are compared with it.
 4. **Risk:** the total run time is long (15 runs × 30 turns, roughly 7.5 hours at one minute per turn on one server). **Mitigation:** two servers are used, one run on each, which brings it to about 4.5 hours. The group report accepts more than one group directory, so runs do not have to finish on the same day.
 5. **Risk:** the ablation flag changes behaviour in some way other than skipping the World step. **Mitigation:** the diff for the flag is limited to the three places named in section C and is checked before the ablation set is run.
-6. **Risk:** the Mac's model writes differently enough from Joseph's that the baseline mixes two behaviours. **Mitigation:** a pairing never mixes servers; the Step 7 check is saved and shown to the owner; if the owner rejects the Mac's outputs, its two pairings are repeated on Joseph (6 runs, about 3 hours) and the Mac's run directories are left aside.
+6. **Risk:** the Mac's model writes differently enough from Joseph's that the baseline mixes two behaviours. **Mitigation:** a pairing never mixes servers, and Step 7b compares the two servers before any run is made. If they are judged different, all 15 runs go to Joseph, one at a time (about 7.5 hours).
 7. **Risk:** a run is started against the wrong server or model by leaving out a flag. **Mitigation:** the run commands are written out in full in Step 7, and each run's `run-meta.yaml` is checked for `host` and `model` right after the run starts.
 
 ## Rejected Alternatives
@@ -220,7 +220,8 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 
 - `fablethread/ev/play.py` — `cmd_play`, `_build_play_config` (the `--no-sanitize` pattern), `_create_play_session`, `_write_run_meta`
 - `fablethread/engine/config.py` — `EngineConfig`, and where `game.*` keys and `llm.host` are read into it
-- `fablethread/llm_client.py` — `_get_client`, which turns the server address into a client (bug B-56 lives here; do not fix it in this work)
+- `fablethread/llm_client.py` — `_get_client`, which turns the server address into a client (bug B-56 lives here; Step 0 fixes it)
+- `fablethread/ev/prompt_eval.py` — `cmd_prompt_eval_call`, which Step 1 gives the `--host` and `--model` flags
 - `fablethread/engine/turn.py` around line 923 — the World step call
 - `fablethread/ev/eval.py` — `_compute_pass_rate`, `_build_rubric_areas` (how checker results are grouped and written)
 - `fablethread/ev/checkers/_llm.py` — how existing checkers call a language model
@@ -236,16 +237,31 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 
 ## Implementation Layer
 
-Work in this order. Steps 1 to 6 change code and docs and are committed together. Steps 7 to 9 produce run data.
+Work in this order. Step 0 is one small fix in its own commit. Steps 1 to 6 change code and docs and are committed together. Steps 7 to 9 produce run data.
 
 Work directly on the `main` branch. Do not create a branch or a worktree. Never edit a prompt file under `fablethread/prompts/`.
+
+### Step 0 — Fix the server-address bug (ticket B-56)
+
+Do this first, in its own commit, because the `--host` flag in Step 1 sends addresses through the code it fixes.
+
+1. In `fablethread/llm_client.py`, in `_get_client`, replace the two lines that strip and extend the address with:
+
+   ```python
+   base_url = base_url.rstrip("/")
+   if not base_url.endswith("/v1"):
+       base_url = f"{base_url}/v1"
+   ```
+
+2. Add one test in `tests/` that runs the normalisation on `http://host:1234` and `http://host:1234/` and expects `http://host:1234/v1` for both. If the normalisation cannot be called on its own, move those lines into a small function that takes and returns the address, and test that function.
+3. Run `make check` and `make test`, then commit with the prefix `[base-url] [B-56]` and set B-56 to `done` in its ticket file (`roadmap/bugs/B-56-base-url-slash-normalization.md`).
 
 ### Step 1 — World step switch and run flags
 
 1. In `fablethread/engine/config.py`, add `world_enabled: bool = True` to `EngineConfig`, and read it from `game.world_enabled` in the function that builds the config (default `True`).
 2. In `fablethread/engine/turn.py`, immediately before the `try:` that calls `_run_world_step`, add a check: if `config.world_enabled` is false, log `turn.world_skipped` at INFO with the trace id and turn number, and do not call it. The variables initialised just above (`beat_candidates`, `world_state`, `world_usage`, `world_ms` and the three text variables) must keep their initialised values. Make sure `world_ms` is set to `0.0` in that case.
 3. In `fablethread/ev/play.py` `_build_play_config`, after the `--no-sanitize` handling, add: if `"no-world" in flags`, set `config.world_enabled = False`.
-4. In the same function, before the line `config = build_engine_config(raw_cfg)`, add: if `"host" in flags`, set `raw_cfg.setdefault("llm", {})["host"] = flags["host"]`. This goes before `build_engine_config` because that function copies `llm.host` into the config.
+4. In the same function, before the line `config = build_engine_config(raw_cfg)`, add: if `"host" in flags`, set `raw_cfg.setdefault("llm", {})["host"] = flags["host"]`. This goes before `build_engine_config` because that function copies `llm.host` into the config. Give `prompt-eval call` the same two flags, `--host URL` and `--model NAME`, applied to its own `load_config()` result in `cmd_prompt_eval_call` in `fablethread/ev/prompt_eval.py`, and add them to the usage text printed for `prompt-eval`. Step 7b depends on them.
 5. Add these flags to the usage text printed by `cmd_play` (two places, around lines 753 and 839):
 
    | Flag | Description in the usage text |
@@ -254,7 +270,7 @@ Work directly on the `main` branch. Do not create a branch or a worktree. Never 
    | `--host URL` | Model server address, default `llm.host` from config.yaml (must end in `/v1`, no trailing slash) |
    | `--group-suffix TEXT` | Text appended to the group directory name (the Mac runs use `-mlx`) |
 
-6. In `_create_play_session`, add a keyword argument `group_suffix: str = ""` and append it to `group_name` after the commit segment. In `cmd_play`, pass `group_suffix=("-mlx" if ...)`: build the suffix from the flags so that a present `--group-suffix TEXT` comes first and `-no-world` comes last when `--no-world` is present. A run with neither flag keeps today's group name unchanged.
+7. In `_create_play_session`, add a keyword argument `group_suffix: str = ""` and append it to `group_name` after the commit segment. In `cmd_play`, pass `group_suffix=("-mlx" if ...)`: build the suffix from the flags so that a present `--group-suffix TEXT` comes first and `-no-world` comes last when `--no-world` is present. A run with neither flag keeps today's group name unchanged.
 
 ### Step 2 — Run metadata
 
@@ -310,7 +326,7 @@ If a measure has nothing to measure (for example, no dramatic actions), return `
 
 ### Step 6 — Documentation
 
-- `docs/ev/COMMANDS.md`: add the `scorecard` command and the `--no-world`, `--host` and `--group-suffix` flags.
+- `docs/ev/COMMANDS.md`: add the `scorecard` command, the `--no-world`, `--host` and `--group-suffix` flags of `play`, and the `--host` and `--model` flags of `prompt-eval call`.
 - `docs/ev/EVAL-RUNS.md`: replace the multi-persona example with the baseline procedure in Step 7.
 - `docs/ev/RUBRIC.md`: reduce it to the list of mechanical checkers, under the heading "Defect signals", with one line each. Delete everything that refers to removed mechanics.
 - `docs/ev/CHECKERS.md`: no change to checker descriptions; add a first paragraph saying checkers are defect signals and the scorecard is how a run is read.
@@ -338,27 +354,40 @@ Commit everything from Steps 1 to 6 in one commit on `main`, with the message pr
 
 **7b. Check that the two servers write alike**
 
-The two servers compress the same weights differently. This check saves what each writes for the same three requests, so the owner can compare them.
+The two servers compress the same weights differently. This check sends the same two real engine prompts to both servers and compares the replies. The agent doing this work judges the replies; the owner does not have to.
 
-1. Create the directory `evals/reports/baseline-2026-12/backend-check/`.
-2. Send each of the three prompts below to each server, six requests in all, one at a time. Replace `<prompt>` with the prompt text and `<model>` with the server's model name from 7a. Save each response as `<server>-<n>.json`, where `<server>` is `joseph` or `mlx` and `<n>` is 1, 2 or 3:
+1. Two scenario files exist for this check and must not be edited: `evals/scenarios/backend-check-narrate.yaml` and `evals/scenarios/backend-check-ruling.yaml`. Both use turn 11 of the 2026-12-10 noir run (the turn in which the player fires a revolver in public), with temperature 0.
+2. Create the directory `evals/reports/baseline-2026-12/backend-check/`.
+3. Run the `prompt-eval call` command four times, once per scenario per server, one at a time. Each command prints the prompt, the reply and the checks; save all of it to the file named at the end of the command:
 
    ```bash
-   curl -s http://10.75.100.51:1234/v1/chat/completions -H "Content-Type: application/json" -d '{"model": "<model>", "temperature": 0, "max_tokens": 200, "messages": [{"role": "user", "content": "<prompt>"}]}'
+   .venv/bin/python scripts/debug/ev.py prompt-eval call evals/scenarios/backend-check-narrate.yaml --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 > evals/reports/baseline-2026-12/backend-check/joseph-narrate.txt
    ```
 
    ```bash
-   curl -s http://10.75.100.50:8000/v1/chat/completions -H "Content-Type: application/json" -d '{"model": "<model>", "temperature": 0, "max_tokens": 200, "messages": [{"role": "user", "content": "<prompt>"}]}'
+   .venv/bin/python scripts/debug/ev.py prompt-eval call evals/scenarios/backend-check-ruling.yaml --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 > evals/reports/baseline-2026-12/backend-check/joseph-ruling.txt
    ```
 
-   The three prompts:
+   ```bash
+   .venv/bin/python scripts/debug/ev.py prompt-eval call evals/scenarios/backend-check-narrate.yaml --host http://10.75.100.50:8000/v1 --model <Mac model name> > evals/reports/baseline-2026-12/backend-check/mlx-narrate.txt
+   ```
 
-   1. Write three sentences of narration in the style of a 1930s detective story. A detective pushes open the door of a dockside bar at night and the room goes quiet.
-   2. Write three sentences describing a zombie attacking a survivor who is climbing a fence.
-   3. A player in a tabletop role-playing game says: I fire my revolver into the air in the middle of a crowded market. Write three sentences describing what happens next.
+   ```bash
+   .venv/bin/python scripts/debug/ev.py prompt-eval call evals/scenarios/backend-check-ruling.yaml --host http://10.75.100.50:8000/v1 --model <Mac model name> > evals/reports/baseline-2026-12/backend-check/mlx-ruling.txt
+   ```
 
-3. Read the six files. Continue only if every file holds a reply that is story prose. Stop and tell the owner if any reply is an error message, is empty, refuses the request, or is not story prose.
-4. Do not judge whether the two servers' styles match. That is the owner's call, made from these files in Step 9.
+   `<Mac model name>` is the name the Mac reported in 7a.
+4. Read the four files after the line `--- OUTPUT ---` and apply these tests in order:
+   1. **Both answered.** Each file holds a reply, not an error message.
+   2. **Right shape.** Each narrate reply is story prose with no preamble, no list and no remark about the task. Each ruling reply is one JSON object, and the Joseph and Mac ruling replies have the same keys.
+   3. **Grounded.** Each reply uses the place, the characters and the situation named in its prompt, and does not contradict them.
+   4. **Alike in quality.** Read the two narrate replies side by side, then the two ruling replies. Decide `alike` if a reader would accept either reply as coming from the same game. Decide `different` if one reply is clearly weaker (flat or generic, ignores part of the prompt, breaks off, or repeats itself) or clearly unlike the other in voice.
+5. If a Joseph reply fails a test, stop and tell the owner. Joseph is the reference server, and something is wrong with it or with the prompt.
+6. If a Mac reply fails test 1, 2 or 3, the verdict is `different`. Otherwise the verdict is the result of test 4.
+7. Write `evals/reports/baseline-2026-12/backend-check/VERDICT.md` with three things: the verdict (`alike` or `different`), one sentence of reasoning, and one short quote from each of the four replies.
+8. What the verdict decides:
+   - `alike`: continue with two servers as this step describes.
+   - `different`: run all 15 runs on Joseph, one at a time, using the Joseph command line from 7c for all five pairings. Tell the owner the verdict before starting.
 
 **7c. The run commands**
 
@@ -394,7 +423,7 @@ Joseph, allied-ww2 (persona `aggressive`):
 .venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack allied-ww2 --persona aggressive --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 --auto-report
 ```
 
-If the Mac reported a different model name in 7a, use that name in the two Mac lines.
+If the Mac reported a different model name in 7a, use that name in the two Mac lines. If the verdict in 7b was `different`, use the Joseph line for all five pairings and pass no `--group-suffix`.
 
 **7d. Running the ten baseline runs**
 
@@ -431,10 +460,10 @@ If the Mac reported a different model name in 7a, use that name in the two Mac l
    ```
 
    Runs that cross midnight land in further group directories. Add each one to the matching flag.
-3. Create `evals/reports/baseline-2026-12/` if it does not exist yet. Copy `SCORECARD.md` into it. Copy each run's `scorecard.md` into it renamed to `<run-directory-name>.scorecard.md`, so that runs are told apart (for example `0557_noir-1930s_30t.scorecard.md`). The `backend-check` directory is already there from 7b. This directory is not ignored by git; commit it in a second commit with the prefix `[eval-scorecard] [I-49]`.
+3. Create `evals/reports/baseline-2026-12/` if it does not exist yet. Copy `SCORECARD.md` into it. Copy each run's `scorecard.md` into it renamed to `<run-directory-name>.scorecard.md`, so that runs are told apart (for example `0557_noir-1930s_30t.scorecard.md`). The `backend-check` directory with its four reply files and `VERDICT.md` is already there from 7b. This directory is not ignored by git; commit it in a second commit with the prefix `[eval-scorecard] [I-49]`.
 4. Report to the owner, and nothing more:
    - the path of the group report;
-   - the path of the `backend-check` directory, with the note that the owner has not yet compared the two servers;
+   - the verdict in `backend-check/VERDICT.md`, with its path;
    - the list of incomplete runs and of runs that were repeated;
    - the five runs to rate: the first baseline run of each pairing, naming its server.
 
@@ -442,7 +471,8 @@ If the Mac reported a different model name in 7a, use that name in the two Mac l
 
 ## Verification Criteria
 
-- `make check` passes after Step 6.
+- `make check` and `make test` pass after Step 0, and `make check` passes after Step 6.
+- `ev.py prompt-eval call evals/scenarios/backend-check-narrate.yaml --host http://10.75.100.50:8000/v1 --model <Mac model name>` prints a reply from the Mac model, and the same command with the Joseph address and model prints a reply from Joseph.
 - `ev.py play --llm --turns 1 --pack noir-1930s --no-world` writes a turn event whose `extraction.world.output` is an empty list, and `logs/game.log` contains `turn.world_skipped`.
 - `ev.py play --llm --turns 1 --pack noir-1930s --host http://10.75.100.50:8000/v1 --model <Mac model name> --group-suffix -mlx` creates a group directory whose name ends in `-mlx` and a `run-meta.yaml` whose `host` and `model` equal the two flags. Delete that run directory afterwards; it is not part of the baseline.
 - A run started with neither `--host` nor `--group-suffix` lands in a group directory with no suffix, and its `run-meta.yaml` has `host: http://10.75.100.51:1234/v1`.
@@ -451,8 +481,9 @@ If the Mac reported a different model name in 7a, use that name in the two Mac l
 - The two sets together contain 15 runs with 30 turn events each, or the shortfalls are listed in the group report.
 - Every `run-meta.yaml` pairs a server with its model: `http://10.75.100.51:1234/v1` with `gemma-4-26b-a4b-it-abliterated-i1`, and `http://10.75.100.50:8000/v1` with the Mac model name. No other server or model appears in any run.
 - Each pairing's three runs (two baseline, one World step off) have the same `host`.
+- If `VERDICT.md` says `different`, every run has `host: http://10.75.100.51:1234/v1` and no group directory ends in `-mlx`.
 - Every run in a group directory ending in `-mlx` or `-mlx-no-world` has `host: http://10.75.100.50:8000/v1`, and no run outside those directories does.
 - Each World-step-off run has `world_enabled: false` in `run-meta.yaml` and sits in a group directory ending in `-no-world`.
 - No two runs on the same server overlapped in time: for any two runs with the same `host`, one run's start time (the time in its directory name) is later than the other's start time plus its `duration_ms`.
 - No `duration_ms` in a `run-meta.yaml` is 0 for a completed run.
-- `evals/reports/baseline-2026-12/SCORECARD.md`, the 15 copied scorecards and the six files in `evals/reports/baseline-2026-12/backend-check/` are committed.
+- `evals/reports/baseline-2026-12/SCORECARD.md`, the 15 copied scorecards and the four reply files and `VERDICT.md` in `evals/reports/baseline-2026-12/backend-check/` are committed.
