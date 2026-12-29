@@ -1,9 +1,11 @@
 # Eval scorecard and baseline — Design Document
 
-> **Status:** scoping
+> **Status:** reviewed
 > **Related tickets:**
 > - [F-35: World step — world agency and novelty](../../roadmap/features/F-35-world-step-world-agency-novelty.md) — the baseline and ablation give this ticket its first numbers
 > - [I-33: Narrator context optimization](../../roadmap/improvements/I-33-optimize-narrator-context-world-inspiration-arc.md) — unchanged by this design
+> - [B-56: Base URL slash normalization](../../roadmap/bugs/B-56-base-url-slash-normalization.md) — not fixed here; its workaround is built into Step 7
+> - [I-49: Eval scorecard, World-step switch, baseline](../../roadmap/improvements/I-49-eval-scorecard-baseline.md) — the ticket for this design
 
 ## Problem
 
@@ -39,18 +41,33 @@ These were decided by the owner on 2026-12-27 and 2026-12-28. Do not reopen them
 
    These are the pairings used in most earlier runs.
 4. **One ablation set: the same five pairings, one run each, 30 turns, with the World step switched off** (5 runs). Nothing else is changed between the sets.
-5. **One model for everything: `gemma-4-26b-a4b-it-abliterated-i1`** on the server at `http://10.75.100.51:1234/v1`. This is a hard constraint of running locally: loading a different model takes too long to switch between stages. The player, every engine step, the mechanical checkers that call a model, and the judges in this design must all use this one model. Nothing in an eval may request a different model. `config.yaml` names a different default model (`gemma-4-26b-a4b-it`), so every command must set the model explicitly or take it from the run's own metadata.
+5. **One source model, two servers.** Every model call in an eval, in every stage (the player, each engine step, the model-based checkers and the scorecard judges), uses a compression of the same weights, `huihui-ai/Huihui-gemma-4-26B-A4B-it-abliterated`. Each server keeps one model loaded for the whole job, and nothing in an eval may request any other model. Loading a different model takes too long to switch between stages.
+
+   | Server | Address | Model name to pass |
+   |---|---|---|
+   | Joseph (LM Studio) | `http://10.75.100.51:1234/v1` | `gemma-4-26b-a4b-it-abliterated-i1` |
+   | Mac (MLX) | `http://10.75.100.50:8000/v1` | `leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx` |
+
+   `config.yaml` names a different default model (`gemma-4-26b-a4b-it`) and only the Joseph address, so every command must set the model and the server explicitly or take them from the run's own metadata.
 6. **No scripted probes.** The baseline uses ordinary playthroughs, generated the same non-deterministic way as earlier runs. The owner rejected injecting fixed events into baseline runs because it would change how the game is played.
 7. **The owner rates one run per genre** and reads excerpts for the rest.
 8. **The baseline runs on the current code before any redesign work.** The thread replacement and the World step redesign each get their own design doc, written after the baseline numbers exist.
 9. **No separate plan document.** The implementation layer in this doc is the plan.
+10. **Two servers may be used at the same time, never two runs on one server.** The owner chose this on 2026-12-29 to shorten the total time. Each pairing runs entirely on one server, so a pairing's baseline runs and its World-step-off run never differ in server:
+
+    | Server | Pairings | Runs |
+    |---|---|---|
+    | Mac (MLX) | noir-1930s, space-western | 2 pairings × 3 runs = 6 |
+    | Joseph (LM Studio) | zombie-survival, golden-piracy, allied-ww2 | 3 pairings × 3 runs = 9 |
+
+    The two servers compress the model in different ways, so it is not known how alike their outputs are. Step 7 begins with a check whose results are saved and shown to the owner. The server is recorded in every run, so the Mac's pairings can be repeated on Joseph later (6 runs) if the owner judges the two servers too different.
 
 ## Design Principles
 
 - **Score what the player experiences.** Every measure uses either the narration text, the dice result, or state changes the player can see. Engine-internal signals (thread urgency, convergence score, scene phase) are not inputs to any measure. In the Dec 10 runs the threat signal fired on 78 of 80 turns, so it cannot tell an easy run from a hard one.
 - **A measure that cannot fail is not reported as a pass.** If there is nothing to measure, the report says "not measured" and explains why.
 - **Automatic measures are provisional until they agree with the owner.** Each criterion's report line says whether it has been checked against the owner's rating. None have been yet.
-- **Change one thing between comparison sets.** The ablation differs from the baseline only in whether the World step runs.
+- **Change one thing between comparison sets.** The ablation differs from the baseline only in whether the World step runs. A pairing's runs all come from one server, so the server is never a second difference.
 - **Change nothing in how the game plays.** The only engine change is a switch to skip the World step. Prompts, pacing, threads and extraction are untouched.
 
 ## Target State
@@ -122,11 +139,13 @@ A second invocation writes `SCORECARD.md` at the group level, with one row per r
 .venv/bin/python scripts/debug/ev.py scorecard --group <group-dir> [--group <group-dir> ...] [--compare <group-dir> [--compare <group-dir> ...]]
 ```
 
-The judge model is taken from `model` in each run's `run-meta.yaml`. A `--model NAME` flag may override it; the command stops with an error if the runs in one invocation name more than one model and no override is given. `--group` and `--compare` may each be repeated, because runs started on either side of midnight land in different group directories.
+The judge uses the server (`host`) and the `model` recorded in each run's `run-meta.yaml`, so a run is judged by the same model that wrote it. `--host URL` and `--model NAME` may override them. The command stops with an error that lists the values if, without an override, the runs in one invocation name more than one server or more than one model. A run whose `run-meta.yaml` has no `host` or no `model` (every run older than this change) needs both flags. `--group` and `--compare` may each be repeated, because runs started on either side of midnight, or on different servers, land in different group directories.
+
+In the group report, every table that lists runs has a server column. The side-by-side table pairs a genre's baseline runs with its World-step-off runs only when both come from the same server; otherwise the row says "baseline and comparison are on different servers" and leaves the cells blank.
 
 The per-run report has five sections, in this order:
 
-1. **Run facts:** genre, persona, turns completed, git commit, model, whether the World step ran.
+1. **Run facts:** genre, persona, turns completed, git commit, server address, model, whether the World step ran.
 2. **Criterion table:** one row per criterion with its measure, its value, and a status of `measured`, `provisional` (not yet compared with the owner) or `not measured` (with the reason). Every automatic measure starts as `provisional`.
 3. **Evidence:** for each criterion, the turn numbers and the judge's quotes that the value is based on.
 4. **Owner section:** the four owner questions, each with a blank answer field:
@@ -143,11 +162,13 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 - A new engine config field `world_enabled: bool = True` in `EngineConfig` (`fablethread/engine/config.py`), read from `game.world_enabled` in `config.yaml` next to `recent_beats_max`.
 - In `fablethread/engine/turn.py`, where `_run_world_step` is called (around line 923), skip the call when `config.world_enabled` is false. Leave `beat_candidates` as the empty list it is initialised to, and log at INFO: `turn.world_skipped turn=<n>`.
 - A new `ev.py play` flag `--no-world` sets `config.world_enabled = False`, in the same place and manner as the existing `--no-sanitize` flag in `fablethread/ev/play.py` (`_build_play_config`).
-- A run started with `--no-world` is saved in a group directory whose name ends in `-no-world` (for example `2026-12-29_0.32.3-1-gabc1234-no-world`). Baseline runs keep the existing group naming. This keeps the two sets apart without renaming anything afterwards.
+- A new `ev.py play` flag `--host URL` sets the model server address, overriding `llm.host` from `config.yaml`. Without the flag the address in `config.yaml` is used. The URL must be given in full, ending in `/v1` and with no trailing slash (for example `http://10.75.100.50:8000/v1`). The reason is open bug B-56: the client code in `fablethread/llm_client.py` (`_get_client`) turns an address ending in a slash into a broken one.
+- A new `ev.py play` flag `--group-suffix TEXT` adds a short marker to the group directory name. Runs against the Mac pass `--group-suffix -mlx`. Runs against Joseph do not pass it.
+- Group directory names are built as `<date>_<tag>[-<group-suffix>][-no-world]`. Examples: `2026-12-30_0.32.3-1-gabc1234` (Joseph, baseline), `2026-12-30_0.32.3-1-gabc1234-mlx` (Mac, baseline), `2026-12-30_0.32.3-1-gabc1234-no-world` (Joseph, World step off), `2026-12-30_0.32.3-1-gabc1234-mlx-no-world` (Mac, World step off). This keeps the sets apart without renaming anything afterwards.
 
 ### D. Run metadata
 
-`run-meta.yaml` (written by `_write_run_meta` in `fablethread/ev/play.py`) gains four fields: `persona`, `model`, `world_enabled` and `flags` (the full flag list). `actual_turns` and `duration_ms` already exist in the file but are written as 0 or left empty; they must be filled with the real turn count and the elapsed time in milliseconds when the run ends.
+`run-meta.yaml` (written by `_write_run_meta` in `fablethread/ev/play.py`) gains five fields: `persona`, `model`, `host`, `world_enabled` and `flags` (the full flag list). `actual_turns` and `duration_ms` already exist in the file but are written as 0 or left empty; they must be filled with the real turn count and the elapsed time in milliseconds when the run ends.
 
 ## Collision / Interaction Analysis
 
@@ -159,14 +180,21 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 | Run directory names | Two runs of the same genre on the same day differ only by start time, and the persona is not in the name. | Recorded in `run-meta.yaml` (section D). Names are unchanged. |
 | LLM judges | The judge model is the same model that wrote the narration. | Recorded in the report. Owner spot-checks of judge quotes are the check on this. |
 | `.gitignore` | `evals/runs/2026-*/` is ignored, so run data is never committed and can be lost (the October runs already were). | The baseline's `SCORECARD.md` and each `scorecard.md` are copied to `evals/reports/baseline-2026-12/`, which is tracked. |
+| LLM fallback server | `llm.fallback_host` in `config.yaml` lets the engine send a failed request to a second server, which may hold a different model. | It is empty in `config.yaml`, so a failing server stops the run with an error instead. Never set it for an eval run. |
+| Server address form | Bug B-56: an address ending in a slash is turned into a broken address by `_get_client`. | The `--host` value is always written in full, ending in `/v1`, with no trailing slash. |
+| Two servers, one model | The Mac and Joseph compress the same weights differently, so their outputs may differ in style or quality. | A pairing never mixes servers (Decision 10). The server is recorded per run and shown in every report table. The check in Step 7 is saved for the owner. |
+| Mac shared with the supervising agent | The agent that starts the runs may itself use the Mac's model server, so a run on the Mac can be slower while the agent is working. | Latency is not measured, so slower runs do not change the results. Only speed is affected. |
+| Untracked files in the repository | `scripts/debug/model_bench.py`, `scripts/debug/mtp_bench.py` and `.openchamber/` are untracked and are not part of this work, so `git status --porcelain` is never empty and `git_dirty` reads `true` in every run. | Ignore those files and never delete or commit them. Check for changes with `git status --porcelain --untracked-files=no`. The `git_sha` in `run-meta.yaml` identifies the code. |
 
 ## Risks
 
 1. **Risk:** a 30-turn run exceeds the narration context or breaks in a way 20-turn runs did not. **Mitigation:** the group report lists incomplete runs; an incomplete run is repeated once, and if it fails twice it is reported as a finding, not hidden.
 2. **Risk:** two runs of the same pairing differ greatly, which would mean two runs cannot characterise a pairing. **Mitigation:** the group report shows both runs side by side. If they disagree, say so and do not average them away.
 3. **Risk:** the judge's answers do not match what a person would see. **Mitigation:** every judged value carries its quote, and every measure is marked provisional until the owner's ratings are compared with it.
-4. **Risk:** the total run time is long (15 runs × 30 turns, roughly 7.5 hours at one minute per turn). **Mitigation:** runs go one at a time and the work may be split across several sessions. The group report accepts more than one group directory, so runs do not have to finish on the same day.
+4. **Risk:** the total run time is long (15 runs × 30 turns, roughly 7.5 hours at one minute per turn on one server). **Mitigation:** two servers are used, one run on each, which brings it to about 4.5 hours. The group report accepts more than one group directory, so runs do not have to finish on the same day.
 5. **Risk:** the ablation flag changes behaviour in some way other than skipping the World step. **Mitigation:** the diff for the flag is limited to the three places named in section C and is checked before the ablation set is run.
+6. **Risk:** the Mac's model writes differently enough from Joseph's that the baseline mixes two behaviours. **Mitigation:** a pairing never mixes servers; the Step 7 check is saved and shown to the owner; if the owner rejects the Mac's outputs, its two pairings are repeated on Joseph (6 runs, about 3 hours) and the Mac's run directories are left aside.
+7. **Risk:** a run is started against the wrong server or model by leaving out a flag. **Mitigation:** the run commands are written out in full in Step 7, and each run's `run-meta.yaml` is checked for `host` and `model` right after the run starts.
 
 ## Rejected Alternatives
 
@@ -176,10 +204,13 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 4. **Fixing the existing rubric in place** — most of it describes removed mechanics, and it is organised by engine system rather than by what the owner cares about.
 5. **One run per pairing** — it gives no idea of how much runs vary. The owner chose two.
 6. **Writing a separate plan document** — the owner asked for the implementation details in this doc.
-7. **Running two eval runs at the same time against the server** — it has never been tried here, and we do not know whether the server handles two requests at once or whether that would change what the model writes. Until that is tested, runs are sequential. Running one eval against MLX and one against the server at the same time would avoid that problem, but the abliterated model would first need to be available on MLX, and the eval harness would need to accept a backend per run. The owner ruled this out of scope for this work.
+7. **Running two eval runs at the same time against one server** — it has never been tried here, and we do not know whether the server handles two requests at once or whether that would change what the model writes. One run per server is the limit.
+8. **Using only Joseph, one run at a time** — about 7.5 hours in total. The owner chose to use the Mac as a second server, with each pairing kept on one server.
+9. **Splitting a pairing's runs across the two servers** (one baseline run on each) — it would put the difference between the servers inside the pairing, where the baseline cannot tell it from run-to-run variation.
 
 ## Deferred Items
 
+- **A Mac build of the model that matches the Joseph file exactly** — not possible. The two servers read different file formats and compress the weights differently. The builds in Decision 5 come from the same source weights, which is the closest available.
 - **Scripted reaction probes** — a separate set with fixed events, to be designed only if ordinary playthroughs too rarely contain dramatic actions.
 - **An automated judge checked against the owner's ratings** — becomes possible once the owner has rated the five baseline runs.
 - **Replacing the thread system, and redesigning the World step** — separate design docs, each written after the baseline numbers exist.
@@ -188,7 +219,8 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 ## What an Implementer Needs to Read
 
 - `fablethread/ev/play.py` — `cmd_play`, `_build_play_config` (the `--no-sanitize` pattern), `_create_play_session`, `_write_run_meta`
-- `fablethread/engine/config.py` — `EngineConfig`, and where `game.*` keys are read into it
+- `fablethread/engine/config.py` — `EngineConfig`, and where `game.*` keys and `llm.host` are read into it
+- `fablethread/llm_client.py` — `_get_client`, which turns the server address into a client (bug B-56 lives here; do not fix it in this work)
 - `fablethread/engine/turn.py` around line 923 — the World step call
 - `fablethread/ev/eval.py` — `_compute_pass_rate`, `_build_rubric_areas` (how checker results are grouped and written)
 - `fablethread/ev/checkers/_llm.py` — how existing checkers call a language model
@@ -206,17 +238,27 @@ The group report ends with a list of every run whose `events.jsonl` is empty or 
 
 Work in this order. Steps 1 to 6 change code and docs and are committed together. Steps 7 to 9 produce run data.
 
-### Step 1 — World step switch
+Work directly on the `main` branch. Do not create a branch or a worktree. Never edit a prompt file under `fablethread/prompts/`.
+
+### Step 1 — World step switch and run flags
 
 1. In `fablethread/engine/config.py`, add `world_enabled: bool = True` to `EngineConfig`, and read it from `game.world_enabled` in the function that builds the config (default `True`).
 2. In `fablethread/engine/turn.py`, immediately before the `try:` that calls `_run_world_step`, add a check: if `config.world_enabled` is false, log `turn.world_skipped` at INFO with the trace id and turn number, and do not call it. The variables initialised just above (`beat_candidates`, `world_state`, `world_usage`, `world_ms` and the three text variables) must keep their initialised values. Make sure `world_ms` is set to `0.0` in that case.
 3. In `fablethread/ev/play.py` `_build_play_config`, after the `--no-sanitize` handling, add: if `"no-world" in flags`, set `config.world_enabled = False`.
-4. Add `--no-world` to the usage text printed by `cmd_play` (two places, around lines 753 and 839), with the description "Skip the World step (ablation runs)".
-5. In `_create_play_session`, add a keyword argument `group_suffix: str = ""` and append it to `group_name` after the commit segment. In `cmd_play`, pass `group_suffix="-no-world"` when the `--no-world` flag is present.
+4. In the same function, before the line `config = build_engine_config(raw_cfg)`, add: if `"host" in flags`, set `raw_cfg.setdefault("llm", {})["host"] = flags["host"]`. This goes before `build_engine_config` because that function copies `llm.host` into the config.
+5. Add these flags to the usage text printed by `cmd_play` (two places, around lines 753 and 839):
+
+   | Flag | Description in the usage text |
+   |---|---|
+   | `--no-world` | Skip the World step (ablation runs) |
+   | `--host URL` | Model server address, default `llm.host` from config.yaml (must end in `/v1`, no trailing slash) |
+   | `--group-suffix TEXT` | Text appended to the group directory name (the Mac runs use `-mlx`) |
+
+6. In `_create_play_session`, add a keyword argument `group_suffix: str = ""` and append it to `group_name` after the commit segment. In `cmd_play`, pass `group_suffix=("-mlx" if ...)`: build the suffix from the flags so that a present `--group-suffix TEXT` comes first and `-no-world` comes last when `--no-world` is present. A run with neither flag keeps today's group name unchanged.
 
 ### Step 2 — Run metadata
 
-In `_write_run_meta`, add the keyword arguments `persona: str`, `model: str`, `world_enabled: bool` and `flags: list[str]`, and write them into the dictionary in this order, after `pack`: `persona`, `model`, `world_enabled`, `flags`. `model` is the model the engine config actually uses (`config.model` after `_build_play_config`). Update the caller in `_create_play_session` and its callers in `cmd_play` to pass them.
+In `_write_run_meta`, add the keyword arguments `persona: str`, `model: str`, `host: str`, `world_enabled: bool` and `flags: list[str]`, and write them into the dictionary in this order, after `pack`: `persona`, `model`, `host`, `world_enabled`, `flags`. `model` and `host` are the values the engine config actually uses (`config.model` and `config.host` after `_build_play_config`). Update the caller in `_create_play_session` and its callers in `cmd_play` to pass them.
 
 At the end of `_llm_session` (around lines 726 to 728), `actual_turns` and `duration_ms` are written with `duration_ms` fixed at 0. Record the time the first turn starts and write the real elapsed milliseconds there. The auto-report block (around line 722) also passes `"duration_ms": 0` to the report template; pass the same real value.
 
@@ -259,56 +301,158 @@ If a measure has nothing to measure (for example, no dramatic actions), return `
 
 ### Step 5 — Command and reports
 
-1. Add a `scorecard` command to the dispatcher in `fablethread/ev/__init__.py` with flags `--save-dir DIR`, `--group DIR` (may be repeated), `--compare DIR` (may be repeated) and `--model NAME`. The flag reader in `fablethread/ev/__init__.py` keeps one value per flag name, so the command must read repeated `--group` and `--compare` values from the raw argument list.
-2. The judge uses `model` from the run's `run-meta.yaml`. With `--model NAME`, that name is used instead. If several runs name different models and `--model` is not given, stop with an error that lists the models. Never fall back to the model in `config.yaml`.
-3. With `--save-dir`, compute all measures and write `scorecard.md` in that directory, with the five sections in the order given under Target State B.
-4. With `--group`, run the per-run report for every run directory under the given group directories that has a non-empty `events.jsonl`, then write `SCORECARD.md` in the first group directory given: one table with one row per run; a table of means per criterion per genre; a side-by-side table when `--compare` is given (rows: genre; columns: each criterion's rate, baseline then comparison, then the difference); and the list of incomplete runs.
-4. Table cells for a `None` rate read "not measured". Never print a pass rate.
+1. Add a `scorecard` command to the dispatcher in `fablethread/ev/__init__.py` with flags `--save-dir DIR`, `--group DIR` (may be repeated), `--compare DIR` (may be repeated), `--host URL` and `--model NAME`. The flag reader in `fablethread/ev/__init__.py` keeps one value per flag name, so the command must read repeated `--group` and `--compare` values from the raw argument list.
+2. The judge uses `host` and `model` from the run's `run-meta.yaml`. With `--host URL` or `--model NAME`, that value is used instead. If several runs name different servers or different models and the matching flag is not given, stop with an error that lists the values. If a run has no `host` or no `model` in its `run-meta.yaml`, require both flags, or stop with an error naming the run. Never fall back to the values in `config.yaml`.
+3. Build the judge's model client from the run's own `host` and `model` by constructing an `EngineConfig` with those two fields set and passing it to the existing model-calling code in `fablethread/ev/checkers/_llm.py`.
+4. With `--save-dir`, compute all measures and write `scorecard.md` in that directory, with the five sections in the order given under Target State B.
+5. With `--group`, run the per-run report for every run directory under the given group directories that has a non-empty `events.jsonl`, then write `SCORECARD.md` in the first group directory given: one table with one row per run; a table of means per criterion per genre; a side-by-side table when `--compare` is given (rows: genre; columns: each criterion's rate, baseline then comparison, then the difference); and the list of incomplete runs. The server column and the same-server rule are described under Target State B.
+6. Table cells for a `None` rate read "not measured". Never print a pass rate.
 
 ### Step 6 — Documentation
 
-- `docs/ev/COMMANDS.md`: add the `scorecard` command and the `--no-world` flag.
+- `docs/ev/COMMANDS.md`: add the `scorecard` command and the `--no-world`, `--host` and `--group-suffix` flags.
 - `docs/ev/EVAL-RUNS.md`: replace the multi-persona example with the baseline procedure in Step 7.
 - `docs/ev/RUBRIC.md`: reduce it to the list of mechanical checkers, under the heading "Defect signals", with one line each. Delete everything that refers to removed mechanics.
 - `docs/ev/CHECKERS.md`: no change to checker descriptions; add a first paragraph saying checkers are defect signals and the scorecard is how a run is read.
-- `docs/architecture/OVERVIEW.md` (config section) and `docs/repomap.md`: add `game.world_enabled` and the `scorecard.py` module.
+- `docs/architecture/OVERVIEW.md` (config section) and `docs/repomap.md`: add `game.world_enabled`, the `scorecard.py` and `scorecard_lexicon.py` modules, and the new `host` field of `run-meta.yaml`.
 - Delete the `full-eval` target from the `Makefile`; it calls a script that no longer exists.
 
-Commit everything from steps 1 to 6 in one commit with the message prefix `[eval-scorecard]`.
+Commit everything from Steps 1 to 6 in one commit on `main`, with the message prefix `[eval-scorecard] [I-49]`. Run `make check` before committing and fix everything it reports. Do not commit `scripts/debug/model_bench.py`, `scripts/debug/mtp_bench.py` or `.openchamber/`.
 
 ### Step 7 — Baseline runs
 
-1. Confirm the server answers: `curl -s http://10.75.100.51:1234/v1/models` must list `gemma-4-26b-a4b-it-abliterated-i1`.
-2. Record `git rev-parse HEAD` and confirm `git status --porcelain` is empty.
-3. For each of the five pairings, run the command twice, one run at a time. Wait for each run to finish before starting the next:
+**7a. Before any run**
 
+1. Record `git rev-parse HEAD`. Confirm `git status --porcelain --untracked-files=no` prints nothing. If it prints anything, stop and tell the owner; do not commit or discard anything to make it clean.
+2. Confirm each server answers and holds the expected model:
+
+   ```bash
+   curl -s http://10.75.100.51:1234/v1/models
    ```
-   .venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack <genre> --persona <persona> --model gemma-4-26b-a4b-it-abliterated-i1 --auto-report
+
+   ```bash
+   curl -s http://10.75.100.50:8000/v1/models
    ```
 
-   Set the command timeout to at least 30 × 60000 ms. The `--model` flag is required: without it the engine uses the default model from `config.yaml`, which is a different model.
-4. Write down each run directory as it is created. Do not rely on `evals/runs/latest`.
+   Joseph must list `gemma-4-26b-a4b-it-abliterated-i1`. The Mac must list exactly one model, expected to be `leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx`; if the name differs, use the name the Mac reports in every Mac command below and tell the owner. If either server does not answer, tell the owner and stop. Do not load, unload or switch models on either server.
 
-### Step 8 — Ablation runs
+**7b. Check that the two servers write alike**
+
+The two servers compress the same weights differently. This check saves what each writes for the same three requests, so the owner can compare them.
+
+1. Create the directory `evals/reports/baseline-2026-12/backend-check/`.
+2. Send each of the three prompts below to each server, six requests in all, one at a time. Replace `<prompt>` with the prompt text and `<model>` with the server's model name from 7a. Save each response as `<server>-<n>.json`, where `<server>` is `joseph` or `mlx` and `<n>` is 1, 2 or 3:
+
+   ```bash
+   curl -s http://10.75.100.51:1234/v1/chat/completions -H "Content-Type: application/json" -d '{"model": "<model>", "temperature": 0, "max_tokens": 200, "messages": [{"role": "user", "content": "<prompt>"}]}'
+   ```
+
+   ```bash
+   curl -s http://10.75.100.50:8000/v1/chat/completions -H "Content-Type: application/json" -d '{"model": "<model>", "temperature": 0, "max_tokens": 200, "messages": [{"role": "user", "content": "<prompt>"}]}'
+   ```
+
+   The three prompts:
+
+   1. Write three sentences of narration in the style of a 1930s detective story. A detective pushes open the door of a dockside bar at night and the room goes quiet.
+   2. Write three sentences describing a zombie attacking a survivor who is climbing a fence.
+   3. A player in a tabletop role-playing game says: I fire my revolver into the air in the middle of a crowded market. Write three sentences describing what happens next.
+
+3. Read the six files. Continue only if every file holds a reply that is story prose. Stop and tell the owner if any reply is an error message, is empty, refuses the request, or is not story prose.
+4. Do not judge whether the two servers' styles match. That is the owner's call, made from these files in Step 9.
+
+**7c. The run commands**
+
+Each pairing uses one command line for its baseline runs and the same line with `--no-world` for its World-step-off run. The lines are written out in full. Copy them exactly.
+
+Mac, noir-1930s (persona `driven`):
+
+```
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack noir-1930s --persona driven --host http://10.75.100.50:8000/v1 --model leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx --group-suffix -mlx --auto-report
+```
+
+Mac, space-western (persona `speedrunner`):
+
+```
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack space-western --persona speedrunner --host http://10.75.100.50:8000/v1 --model leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx --group-suffix -mlx --auto-report
+```
+
+Joseph, zombie-survival (persona `cautious`):
+
+```
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack zombie-survival --persona cautious --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 --auto-report
+```
+
+Joseph, golden-piracy (persona `completionist`):
+
+```
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack golden-piracy --persona completionist --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 --auto-report
+```
+
+Joseph, allied-ww2 (persona `aggressive`):
+
+```
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack allied-ww2 --persona aggressive --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1 --auto-report
+```
+
+If the Mac reported a different model name in 7a, use that name in the two Mac lines.
+
+**7d. Running the ten baseline runs**
+
+1. Rules that apply to every run in this design:
+   - Never two runs against the same server at the same time. One run on Joseph and one run on the Mac may run at the same time.
+   - A run takes 30 minutes or longer, which is more than one foreground command may run. Start every run as a background command and wait for the notice that it has finished. Do not check on its progress while it waits.
+   - When a run finishes, write down its run directory before starting the next run on that server. Never rely on `evals/runs/latest`.
+   - Each run writes `run-meta.yaml` into its run directory when it starts. Shortly after starting a run, open that file and confirm `host`, `model`, `pack` and `persona` are what the command asked for. If any is wrong, stop that run, delete its run directory and start again.
+2. Start the first baseline run for noir-1930s on the Mac and the first baseline run for zombie-survival on Joseph, one as a background command each.
+3. Whenever a run finishes, start the next baseline run for a pairing on the same server. Each pairing's two baseline runs use the same command line. The order on each server is the order of the list in 7c.
+4. A run that stops before 30 turns is repeated once with the same command line. If it stops early twice, leave it, write down both run directories and report them in Step 9. Do not start a third attempt.
+5. The ten runs are complete when every pairing has two baseline runs that reached 30 turns, or has been reported as failed twice.
+
+### Step 8 — Ablation runs (World step off)
 
 1. Start only after all ten baseline runs are complete.
-2. Repeat Step 7 once per pairing with `--no-world` added. These runs are saved in a group directory ending in `-no-world`.
+2. Each pairing's World-step-off run uses that pairing's command line from 7c with `--no-world` added at the end, on the same server as its baseline runs. One run per pairing, five in all.
+3. The same rules as in 7d apply. Start noir-1930s on the Mac and zombie-survival on Joseph at the same time, then continue down each server's list as runs finish.
+4. A World-step-off run is saved in a group directory ending in `-no-world` (Joseph) or `-mlx-no-world` (Mac).
 
 ### Step 9 — Score and preserve
 
-1. Run `scorecard --save-dir` for each of the 15 run directories, with no `--model` flag.
-2. Run `scorecard --group <baseline-group> --compare <no-world-group>`, repeating each flag if the runs split across more than one group directory.
-3. Create `evals/reports/baseline-2026-12/` and copy `SCORECARD.md` and every `scorecard.md` into it. This directory is not ignored by git; commit it in a second commit.
-4. Report to the owner: the group report path, the list of incomplete or repeated runs, and the five runs to rate (the first run of each pairing). Do not interpret the scores.
+1. Run the per-run scorecard for each of the 15 run directories, with no `--host` or `--model` flag, so that each run is judged by the model that wrote it:
+
+   ```
+   .venv/bin/python scripts/debug/ev.py scorecard --save-dir <run-dir>
+   ```
+
+   The runs on Joseph and the runs on the Mac may be scored at the same time, one scoring command per server. Each scoring command makes many model calls and may take longer than one foreground command may run; start it as a background command and wait for the notice that it has finished.
+2. Write the group report. Give every baseline group directory to `--group` and every World-step-off group directory to `--compare`. There are normally two of each:
+
+   ```
+   .venv/bin/python scripts/debug/ev.py scorecard --group <joseph-baseline-group> --group <mlx-baseline-group> --compare <joseph-no-world-group> --compare <mlx-no-world-group>
+   ```
+
+   Runs that cross midnight land in further group directories. Add each one to the matching flag.
+3. Create `evals/reports/baseline-2026-12/` if it does not exist yet. Copy `SCORECARD.md` into it. Copy each run's `scorecard.md` into it renamed to `<run-directory-name>.scorecard.md`, so that runs are told apart (for example `0557_noir-1930s_30t.scorecard.md`). The `backend-check` directory is already there from 7b. This directory is not ignored by git; commit it in a second commit with the prefix `[eval-scorecard] [I-49]`.
+4. Report to the owner, and nothing more:
+   - the path of the group report;
+   - the path of the `backend-check` directory, with the note that the owner has not yet compared the two servers;
+   - the list of incomplete runs and of runs that were repeated;
+   - the five runs to rate: the first baseline run of each pairing, naming its server.
+
+   Do not interpret the scores.
 
 ## Verification Criteria
 
 - `make check` passes after Step 6.
 - `ev.py play --llm --turns 1 --pack noir-1930s --no-world` writes a turn event whose `extraction.world.output` is an empty list, and `logs/game.log` contains `turn.world_skipped`.
-- `ev.py scorecard --save-dir evals/runs/2026-12-10_e998deae_e998deae/0557_noir-1930s_20t` produces a report in which C-2 lists turn 11 as a dramatic action, and C-4 shows 8 of 27 threads touched again.
+- `ev.py play --llm --turns 1 --pack noir-1930s --host http://10.75.100.50:8000/v1 --model <Mac model name> --group-suffix -mlx` creates a group directory whose name ends in `-mlx` and a `run-meta.yaml` whose `host` and `model` equal the two flags. Delete that run directory afterwards; it is not part of the baseline.
+- A run started with neither `--host` nor `--group-suffix` lands in a group directory with no suffix, and its `run-meta.yaml` has `host: http://10.75.100.51:1234/v1`.
+- `ev.py scorecard --save-dir evals/runs/2026-12-10_e998deae_e998deae/0557_noir-1930s_20t --host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1` produces a report in which C-2 lists turn 11 as a dramatic action, and C-4 shows 8 of 27 threads touched again. That run predates the new metadata, which is why both flags are needed.
 - No `scorecard.md` contains a pass rate, and no empty measure is shown as passing.
-- The two groups together contain 15 runs with 30 turn events each, or the shortfalls are listed in the group report.
-- `evals/reports/baseline-2026-12/SCORECARD.md` is committed.
-- Every `run-meta.yaml` in both sets names `gemma-4-26b-a4b-it-abliterated-i1`, and every run's `events.jsonl` records only that model.
-- The comparison group directory name ends in `-no-world`, and each of its runs has `world_enabled: false` in `run-meta.yaml`.
+- The two sets together contain 15 runs with 30 turn events each, or the shortfalls are listed in the group report.
+- Every `run-meta.yaml` pairs a server with its model: `http://10.75.100.51:1234/v1` with `gemma-4-26b-a4b-it-abliterated-i1`, and `http://10.75.100.50:8000/v1` with the Mac model name. No other server or model appears in any run.
+- Each pairing's three runs (two baseline, one World step off) have the same `host`.
+- Every run in a group directory ending in `-mlx` or `-mlx-no-world` has `host: http://10.75.100.50:8000/v1`, and no run outside those directories does.
+- Each World-step-off run has `world_enabled: false` in `run-meta.yaml` and sits in a group directory ending in `-no-world`.
+- No two runs on the same server overlapped in time: for any two runs with the same `host`, one run's start time (the time in its directory name) is later than the other's start time plus its `duration_ms`.
 - No `duration_ms` in a `run-meta.yaml` is 0 for a completed run.
+- `evals/reports/baseline-2026-12/SCORECARD.md`, the 15 copied scorecards and the six files in `evals/reports/baseline-2026-12/backend-check/` are committed.

@@ -23,8 +23,9 @@ Eval reports today say whether the engine obeys its own mechanics, not whether t
 1. A scorecard report scored by the PRD's design criteria (C-1 to C-8), qualitative first. The existing mechanical checkers stay only as a short defect-signal list with no pass rate.
 2. A switch to skip the World step (`--no-world`), so one system can be compared on and off.
 3. The first baseline: five genre and persona pairings, two runs each, 30 turns each (10 runs), plus the same five pairings once each with the World step off (5 runs).
+4. Two model servers used at once, one run per server: Joseph (LM Studio) and the Mac (MLX). The harness gains a `--host` flag, and every run records its server and model.
 
-The design doc is the full specification, including the implementation steps: `docs/design/eval-scorecard-baseline-design.md`. There is no separate plan document.
+The design doc is the full specification, including the implementation steps: `docs/design/eval-scorecard-baseline-design.md`. There is no separate plan document. Every command to run is written out in its Steps 7 to 9.
 
 ## Why
 
@@ -41,19 +42,30 @@ Evidence from the four usable runs of 2026-12-10 (80 turns):
 - Reports are qualitative first and scored by criterion. Mechanical checkers are a directional signal only.
 - Criteria change: C-3 measures relief when struggling and pushback when winning too easily (relief first). C-6 (voice) is dropped. C-1 is owner-rated only. The measures for C-2, C-4, C-7 and C-8 are replaced because the PRD's versions would pass the game as it is.
 - Pairings: noir-1930s driven, space-western speedrunner, zombie-survival cautious, golden-piracy completionist, allied-ww2 aggressive.
-- One model for everything: `gemma-4-26b-a4b-it-abliterated-i1` on `http://10.75.100.51:1234/v1`. Loading another model takes too long, so nothing in an eval may request a different model.
+- One source model for everything: `huihui-ai/Huihui-gemma-4-26B-A4B-it-abliterated`. It runs on two servers, each holding one copy for the whole job: Joseph at `http://10.75.100.51:1234/v1` as `gemma-4-26b-a4b-it-abliterated-i1`, and the Mac at `http://10.75.100.50:8000/v1` as `leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx`. Loading another model takes too long, so nothing in an eval may request any other model.
+- Two servers may be used at once, never two runs on one server (decided 2026-12-29). Each pairing stays on one server: noir-1930s and space-western on the Mac, zombie-survival, golden-piracy and allied-ww2 on Joseph.
+- The two servers compress the model differently. Nobody has compared their outputs. Step 7b of the design doc saves three replies from each server for the owner to compare. If the owner finds them too different, the Mac's two pairings are repeated on Joseph (6 runs).
 - No scripted probes in the baseline. Runs are ordinary non-deterministic playthroughs.
 - The owner rates one run per genre.
 - The baseline runs before any redesign. The thread replacement and the World step redesign each get their own design doc, written after the baseline numbers exist.
-- Running two evals at once (one on MLX, one on the server) is out of scope for this ticket.
 
 ## Phases
 
-- [ ] Phase 1 — Engine switch, run metadata, scorecard module, docs (Steps 1 to 6 of the design doc). One commit, prefix `[eval-scorecard] [I-49]`.
-- [ ] Phase 2 — Baseline runs, 10 runs of 30 turns, one at a time (Step 7).
-- [ ] Phase 3 — World-step-off runs, 5 runs of 30 turns (Step 8).
-- [ ] Phase 4 — Score all 15 runs, write the group report, copy the scorecards to `evals/reports/baseline-2026-12/`, commit them (Step 9).
-- [ ] Phase 5 — Owner rates one run per genre. Compare the owner's ratings with the automatic measures and record which measures agree.
+- [ ] Phase 1 — Code and docs (Steps 1 to 6 of the design doc): the `game.world_enabled` switch, the `--no-world`, `--host` and `--group-suffix` flags, the run metadata fields, the scorecard module and command, the doc updates. One commit on `main`, prefix `[eval-scorecard] [I-49]`.
+- [ ] Phase 2 — Baseline runs, 10 runs of 30 turns (Steps 7a to 7d), one run per server at a time. Starts with the server check and the two-server comparison file.
+- [ ] Phase 3 — World-step-off runs, 5 runs of 30 turns (Step 8), each pairing on the same server as its baseline.
+- [ ] Phase 4 — Score all 15 runs, write the group report, copy the scorecards and the two-server comparison to `evals/reports/baseline-2026-12/`, commit them (Step 9).
+- [ ] Phase 5 — Owner rates one run per genre and reads the two-server comparison. Compare the owner's ratings with the automatic measures and record which measures agree.
+
+## Handoff notes
+
+- Start with the Implementation Layer of the design doc and work through Steps 1 to 9 in order. Do not redesign anything; the measures and the commands are fixed.
+- Work on `main`. Do not create a branch or worktree. Do not edit any prompt file.
+- Three things in the repository are not part of this work and must be left alone: `scripts/debug/model_bench.py`, `scripts/debug/mtp_bench.py` and `.openchamber/`. They are untracked, so a plain `git status` is never clean.
+- Never run two eval runs against the same server at the same time, and never load or switch models on a server.
+- Each play run and each scoring command takes longer than one foreground command may run. Start them in the background and wait for the completion notice.
+- Stop and tell the owner when a step says to. The steps that say so: uncommitted tracked changes before the runs (7a), a server that does not answer (7a), a reply in the two-server check that is not story prose (7b), and a run whose metadata does not match its command (7d).
+- Nothing in this ticket has been built or run. The design doc was reviewed against the source on 2026-12-29.
 
 ## Dec 10 reference numbers
 
@@ -79,3 +91,4 @@ The two allied-ww2 runs from that day have empty event files and are not counted
 ## Progress log
 
 - 2026-12-29 — Ticket created. Design doc written and reviewed against source. Nothing implemented yet.
+- 2026-12-29 — Second review against source, after the owner chose to use the Mac as a second model server. Added to the design: the `--host` and `--group-suffix` flags, the `host` run-metadata field, the per-pairing server assignment, the two-server comparison file, and rules for one run per server. Also fixed for handoff: the run commands set the server address in full because of bug B-56, the clean-tree check ignores untracked files, the commit prefix carries the ticket id, and runs are started as background commands. Design doc status set to `reviewed`. The Mac's model has not been called yet.
