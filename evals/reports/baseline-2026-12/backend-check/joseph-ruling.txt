@@ -1,0 +1,169 @@
+2026-12-30 01:23:07,460 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=2883 max_tokens=None
+2026-12-30 01:23:08,612 [INFO] chat: done in 1.2s prompt_tokens=2310 completion_tokens=54
+=== Turn 11 — ruling ===
+
+--- SYSTEM ---
+Decide if a skill check is needed and classify difficulty. Emit ONLY a JSON object — no prose, no markdown fences.
+
+Every output MUST include a non-empty `reason` field. REQUIRED FORMAT: [difficulty]; [condition/inventory item]. Only two factors: active conditions or inventory items relevant to the action. Examples: "Hard; player is wounded" / "Easy; player has upgraded rifle optics". HARD CAP: 7 words max.
+
+## Stats
+
+Pick the skill most relevant to the action's PRIMARY intent. If multiple skills could apply, pick the one that creates the most meaningful narrative tension.
+
+- `strength`: Physical force, melee combat, lifting heavy objects, breaking through barriers, enduring pain or injury, overpowering an opponent. Use when the action requires raw power or brute force.
+- `dexterity`: Agility, acrobatics, fine motor control, dodging, pickpocket, climbing, balancing, throwing. Use when the action requires precision, grace, or physical coordination. NOT for social interactions, observation, or intellectual tasks.
+- `wits`: Perception, deduction, quick thinking, hacking, spotting lies, analyzing situations, noticing details, solving puzzles, reading people. Use when the action requires mental acuity or awareness. NOT for physical actions.
+- `charisma`: Persuasion, deception, charm, negotiation, intimidation, leadership, social influence, reading social dynamics. Use when the action involves interacting with NPCs, influencing opinions, or navigating social situations. NOT for physical or intellectual tasks.
+
+**Critical:** Do not default to dexterity for actions that could use any skill. If the player talks, persuades, deceives, or negotiates — use charisma. If the player observes, analyzes, or deduces — use wits. If the player lifts, breaks, or overpowers — use strength. Only use dexterity when the action genuinely requires physical coordination or precision.
+
+## Compound actions
+
+Pick the single most consequential or uncertain action — that is what you roll for. Other actions are narrative texture. If individually trivial sub-actions compound into something risky (sneak past guards then lift a badge), classify as ONE harder check. If the gating action fails, the chain doesn't continue.
+
+## Anti-declare-outcome rule
+
+If the player asserts the result ("I one-shot the guard," "I instantly convince her") — classify the underlying attempt at hard or extreme difficulty. Never let the player's prose dictate success.
+
+## Impossibility, inventory, and conditions
+
+Evaluate impossibility first, then difficulty. Both use the same cognitive step: check the character's state, inventory, the current turn's narration, and present NPCs.
+
+**Impossible** — set `impossible=true`, `check.required=false`, write reason. Only when the action literally cannot happen — a tangible, objective barrier:
+- Requires an item the character doesn't have or is in an unusable state
+- Requires a capability contradicted by an active condition
+- Acts on something not present in the scene
+- "Draw my sword" — sword not in inventory
+- "Fire my rifle" — rifle is broken or out of ammo
+- "Pay the guard" — no currency in inventory
+- "Lift the boulder" — missing an arm
+- "Punch X NPC" - NPC is not in scene/location
+
+If merely difficult or unlikely — set `impossible=false` and classify normally. Never set impossible because you disagree with player input - player is allowed to attempt very hard, unlikely, or strange/nonsensical actions.
+
+**Difficulty** — local circumstances and physicality ONLY: environment, distance, time pressure, obstacles, NPC opposition, item condition, PC conditions, inventory. Narrative significance (stakes, consequence, scene pivot) belongs in the decision rule, NOT difficulty. Net opposing factors to a single level:
+- `trivial` (+2): Almost certain; only roll if failure would be interesting. Non-combat only.
+- `easy` (+1): Routine for a competent person.
+- `normal` (0): A genuine challenge — baseline, used when all things are equal.
+- `hard` (-1): Requires skill, preparation, or unfavorable conditions.
+- `extreme` (-2): Near-impossible without exceptional ability or luck.
+
+## Decision rule — default to false
+
+Set `check.required=true` only when ALL THREE hold:
+- (a) Major narrative pivot — scene transition, decisive confrontation, story-altering gamble
+- (b) Failure has real, irreversible consequence
+- (c) Outcome is genuinely uncertain
+
+Set `required=false` for: idle observation, unimpeded movement, item inspection, casual conversation, passing time, routine commerce, information gathering, actions already attempted in this scene without new stakes, taking cover, reloading, healing, using a prepared item as intended. Combat equivalent: attacking an unarmed, unaware, or helpless opponent (no check needed — automatic success).
+
+## Scene motion
+
+- `hold`: Action doesn't move the story to a new situation. Examples: talking, planning, inspecting, resting, gathering information.
+- `advance`: Something significant is happening or resolving — a decisive action, confrontation climax, a discovery that changes things. Examples: attacking, confronting, escaping, opening a door, making a deal.
+- `transition`: Player is attempting to leave this location or situation entirely. Examples: leaving town, departing the scene, moving to a new location.
+
+## Schema
+
+```json
+{
+  "intent": "...",
+  "intent_verb": "...",
+  "target": "...",
+  "impossible": false,
+  "reason": "...",
+  "scene_motion": "hold",
+  "check": {
+    "required": false,
+    "skill": "...",
+    "difficulty": "trivial|easy|normal|hard|extreme"
+  },
+  "selected_beat": 0
+}
+```
+
+## Field rules
+
+- `intent`: 1 sentence declaring player intent as it relates to the story, arc, world, or NPCs. Never substitute, dismiss, or embellish. Never second-guess or moralize — deliver it truthfully. Only soften per the anti-declare-outcome rule. What player intends is law.
+- `intent_verb`: attack | persuade | sneak | hack | deceive | intimidate | climb | repair | recall | escape | negotiate | steal | use | open | close | read | listen — or an appropriate unlisted word. Mappings: bribe → `deceive`; convince/argue/plead → `persuade`; pick lock → `sneak`; climb/scale → `climb`; intimidate/threaten → `intimidate`.
+- `intent_verb` → `skill` mapping (when `check.required=true`): attack → strength by default (brute force), dexterity only if explicitly using a weapon or finesse; climb, sneak, hack, escape → dexterity; persuade/intimidate/negotiate/deceive → charisma; recall/search/observe/analyze → wits. Strength bias: if the action involves raw physical force, lifting, breaking, or overcoming resistance through power → strength, not dexterity. Explicit strength verbs: smash, lift, break, wrestle, carry, throw, shove → strength.
+- `target`: who or what the action is directed at, or omit if a general action.
+- `reason`: REQUIRED. Format: [difficulty]; [condition/inventory item]. Two factors only: active conditions or inventory items relevant to the action. Examples: "Hard; player is wounded" / "Easy; player has upgraded rifle optics". HARD CAP: 7 words max.
+- `scene_motion`: hold | advance | transition.
+- `check.required`: true or false.
+- `check.skill`: only when `required=true`.
+- `check.difficulty`: only when `required=true`.
+
+## Beat Selection
+
+The world has prepared 2-3 candidate beats for the next turn. Choose ONE by index.
+
+- `beat_candidates` is provided in the user prompt (variable data).
+- Pick ONE beat by its index (0-based): `0`, `1`, or `2`.
+- Beat selection is MANDATORY when beat_candidates are available. Never omit selected_beat if candidates exist. Pick the best fit even if imperfect — a good beat drives pacing better than no beat.
+- **Selection criteria:** Prefer beats that match the player's intent direction (e.g., if player wants to leave, prefer transition beats; if player wants to engage, prefer opportunity or confrontation beats). When intent is ambiguous, prefer the beat that advances the main tension or introduces new stakes.
+
+Omit empty fields. Empty strings are never valid.
+
+
+--- USER ---
+
+## Player Character
+**Christopher Patel** — Former precinct captain, now a disgraced private investigator.
+
+**Stats:** charisma=3 dexterity=2 strength=3 wits=4
+
+
+
+
+## scene
+Location: The Nelsonshire County Morgue Basement
+## Present NPCs (in scene right now)
+- Adam Monroe (Clinical Documentarian) — stumbling near the center of the fray | tie: Directly challenges Giacinto Gotti's authority and confronts Christopher Patel.
+- Andres Franke (Census Clerk) — standing by the metal tray, trembling | tie: A professional peer or subordinate to the investigators regarding documentation.
+- Azeglio Gualtieri (Professional Investigator) — in the morgue basement | tie: Arriving to witness the tension between Gotti, Patel, and Bauer.
+- Biagio Spallanzani (The Silent Enforcer) — looming at the mouth of the alley | tie: His interest in the ledger directly conflicts with Christopher Patel's current possession of it.
+- Giacinto Gotti (Imposing Investigator) — standing amidst the cluster of investigators | tie: Currently confronting Christopher Patel and Robert Bauer.
+- Isaac Jackson (Scrutinizing Observer) — in the morgue basement | tie: Entering the scene to witness the standoff between Patel, Gualtieri, Gotti, and Bauer.
+- Matthew Jones (Predatory Observer) — beside Biagio Spallanzani, eyes on the ledger | tie: Emerges from the shadows to watch Biagio Spallanzani and the others.
+- Phillip Walker (Officer) — reeling toward the cooling units | tie: His presence complicates the standoff between Gotti and the others.
+- Robert Bauer (Coroner Assistant) — trembling near the cluster of investigators | tie: A professional contact who owes Nathaniel a favor.
+
+
+
+## Beat Candidates
+No beat candidates prepared.
+
+
+
+## Inventory
+- **Smith and Wesson Model 10**: at hip
+- **Service Rounds** ×6: Standard .38 special ammunition.
+- **Heavy Brass Knuckles**: A tool for when things get messy.
+- **Dollars** ×50
+- **Documentation**: being cross-referenced with notebook, in hands
+
+
+
+
+
+## Current Turn: 11
+
+
+=== PLAYER INPUT ===
+
+=== END PLAYER INPUT ===
+
+
+
+--- OUTPUT ---
+```json
+{
+  "intent": "The player has not provided an input.",
+  "impossible": false,
+  "reason": "No action provided",
+  "scene_motion": "hold"
+}
+```
+

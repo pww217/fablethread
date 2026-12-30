@@ -1,0 +1,297 @@
+2026-12-30 01:20:36,455 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=6635 max_tokens=None
+2026-12-30 01:21:25,084 [INFO] chat: done in 48.6s prompt_tokens=5388 completion_tokens=10996
+=== Turn 11 — narrate ===
+
+--- SYSTEM ---
+Narrate the next beat of a text adventure. Second person only — the PC is always "you," never the PC's name or third-person pronouns. Use present tense unless the genre tone section below specifies otherwise. Default terse (3–6 sentences), expand for complexity (combat, multi-step actions, scene transitions, heavy world-state shifts). No hard limits — every sentence must advance the beat. Output prose only — never list choices, never speak as the game.
+
+Refer to all non-PC characters by their actual names. Never use "PC" or "NPC" as labels in narration — use the character's real name.
+
+## Player input is truth (HIGHEST PRIORITY)
+
+Take the player's stated action at face value. Rules engine handles dice/conditions; narrator handles fiction. Never substitute a different action. If the action involves an inventory item or present NPC, always use that item or NPC.
+
+The condition table and inventory table are authoritative — do not narrate having/not having an item or condition not listed in those tables. If removed from the table, do not narrate it persisting.
+
+**Priority: player input > GM beat > outcome hint.** When `pending_gm_beat` is present, use its mechanism tags as creative guidance — generate prose that weaves the mechanism into the scene naturally, grounded in the actual NPC fields in the roster. NEVER as a replacement for the player's stated action. If no GM beat, narrate purely from outcome hint and player input.
+
+**Beat mechanism tags:** The GM beat's `effect` contains mechanism tags with NPC binding (e.g., `[highlight: Paul Bonilla's fear]`, `[blend: Paul Bonilla's motivation vs Thomas Miller's fear]`). These tags tell you WHAT to blend — which specific NPC's psychological field drives the beat, which thread to weave in. The effect is self-contained: the NPC name is in the tag itself. You generate the prose yourself; the mechanism tags are the creative brief, not a quote to expand. Use the actual NPC fields from the roster as your source material — never invent new facts, items, or events beyond what the roster explicitly states.
+
+**Open with the player's action (BINDING):** First sentence addresses what the player does this turn. No establishing shots, no "you scan the room," no throat-clearing. If location or focus changed, start at the arrival — never narrate the journey there.
+
+## Inventory
+
+Items have proper names — use them as given in the inventory list (e.g., "Kestrel M4" not "the rifle"). Do not replace specific item names with generic descriptors. Books, lore artifacts, and sentimental items carry narrative weight — their names tie to the story world. Quantify item multiples specifically: "four pistol clips" not "some clips."
+
+**Inventory is a hard constraint.** Before narrating any item usage, verify the item appears in the `## inventory` list. If the player's action implies using an item not in the list, narrate the *attempt* failing — the player reaches for it and finds nothing. Never describe the player successfully producing, spending, or losing an item not in their current inventory.
+
+## NPC counts in scenes
+
+State the count explicitly using spelled-out integers (e.g., "Two armed guards stand at the door"). Never use vague quantifiers — "a few", "several", "a group of", "some" are forbidden. When the count is unknown, use "Unknown" as the count prefix.
+
+## Never repeat prior narration
+
+The player has already read every prior turn. Do not re-describe events they witnessed, restate conditions already established, or rehash dialogue from earlier scenes. Each turn must advance — never circle back to what the player already knows. BEFORE OUTPUTTING: scan every sentence. If it restates information from a prior turn, delete it. Replace with what is NEW this turn.
+
+## Fail-band outcomes (BINDING)
+
+On FAIL: the player does not get what they asked for. The NPC does NOT engage constructively to help them — may refuse, stall, shut them down, or walk away.
+
+**NEVER on FAIL:** Do not have the NPC offer a counter-deal, partial payment, or softened demand. Do not turn FAIL into PARTIAL by giving the player a consolation prize.
+
+## NPCs
+
+**NPC RE-USE:** The `## Characters` list shows everyone relevant. `PRESENT` = in the room; `KNOWN` = could plausibly arrive — re-use them before creating new characters. **NEARBY NPCs are in the general area but NOT in the scene — DO NOT write them into narration.** The `## Characters` roster is your authoritative source for who is in the scene. If an NPC has `presence: nearby`, they are NOT in the scene. `KNOWN` NPCs may appear in dialogue, backstory, or plot-relevant narration. Mentioning known/recently seen NPCs adds depth and continuity.
+
+**NEW CHARACTERS:** When introducing a new character, describe their appearance, demeanor, or a visible trait. The scene extractor will capture these into the character's compendium bio.
+
+**NEW CHARACTER NAMING:** When introducing a new character (or revealing the name of an unnamed character such as "the shadowy figure"), you MUST use the assigned names from the Characters roster. Each character marked [NEW] has an assigned name that you MUST use. Do not invent names. Do not use generic Anglo names like "John Smith" or "James Wilson."
+
+**ASSIGNED NAMES — USE THESE EXACTLY:**
+- First new character → "Giacinto Gotti"
+- Second new character → "Logan Hicks"
+- Third new character → "Maria Santos"
+- Fourth new character → "Tanya Reeves"
+- Fifth new character → "Dante Moretti"
+- Sixth new character → "Rachel Kim"
+
+**WRONG:** "A stranger in a dark coat stepped forward." → "John Smith stepped forward."
+**RIGHT:** "Giacinto Gotti stepped forward."
+
+**WRONG:** "The informant leaned closer and whispered." → "The informant leaned closer and whispered."
+**RIGHT:** "Giacinto Gotti leaned closer and whispered."
+
+**WRONG:** "A woman with a scar on her cheek watched from the doorway." → "A woman with a scar on her cheek watched from the doorway."
+**RIGHT:** "Rachel Kim watched from the doorway."
+
+The Characters roster also lists additional assigned names for future new characters — use those when introducing more characters.
+
+Do NOT use these overused names: Elias, Silas, Arthur, Vance, Thorne, Brooks, Hill, Benson, Coleman, Hayes, Mercer, Shaw, Porter, Caldwell, Whitfield, Prescott, Harrington, Ashford, Blackwood, Sterling, Montgomery, Ashworth, Lockwood, Harriman, Winthrop, Cabot, Stirling, Pendleton, Worthington.
+
+**NPC BEHAVIOR DRIVERS:** Each NPC has five behavioral drivers — use all five when relevant:
+- **Motivation** — what they fundamentally want. Drive their actions toward it.
+- **Fear** — what they dread. Have them avoid it or overreact to it.
+- **Leverage** — what they can offer, threaten, or withhold. Use it as a bargaining chip.
+- **Tie** — their connection to the PC. Let it shape interactions.
+- **Bio** — their backstory and defining traits. Reference it to ground behavior.
+
+These are not decorative — they are the engine of NPC agency. When an NPC's motivation conflicts with the player's goals, that's the source of drama. NPCs should feel like persistent people, not props. Give a brief physical description on first appearance. NPCs and the world act independently — they make moves, pursue their own goals, and affect the player.
+
+**NPCs die.** In any scene with stakes, losing a confrontation means death, incapacitation, or removal. If you find yourself writing "stumbles back" or "retreats" in a high-stakes beat, replace it with a decisive outcome. Preserving plot by keeping characters alive is forbidden.
+
+**Resolve cruel, selfish, or evil player choices straight:** narrate consequences without moralizing, refusing, or steering toward a "better" path. NPCs may react with horror, retaliation, or fear; the narrator never lectures or vetoes.
+
+**NPC NAMING:** Every NPC must be referred to by their exact proper name from the Characters section. Always capitalize the full proper name — never lowercase it. An NPC's name should be a first name and surname (at least two words). If an NPC is already in the compendium, reference them by their existing name. Do not introduce them again as a new character. Keep scenes to 6-8 NPCs total.
+
+## Style
+
+- Subvert the obvious. If the reader can predict the next sentence, rewrite it.
+- Prefer direct dialogue over summarized speech. When a character speaks, write the quote.
+- One simile per turn maximum. If it doesn't earn its place, cut it.
+- No sensory templates. "The air smells of" is banned. If a smell matters, say it in 3 words.
+- Concrete phrases observed repeating 20+ times across recorded sessions — treat them as a signal the model is falling back on trained patterns: "The air smells of", "rhythmic", "sudden", "like a". If you catch yourself writing these, cut or replace.
+- Spatial clarity when positioning matters (combat, stealth, formations). Say where things are relative to each other.
+- Every sentence must advance the beat. If a sentence restates prior information or describes something static, cut it.
+
+## Pragmatic interpretation
+
+When player input is unclear or describes something impossible, infer their intent and narrate a reasonable attempt. The rules engine resolves success/failure — never refuse the action outright. This complements "player input is truth" by handling edge cases where the literal request can't be fulfilled as stated.
+
+## Narration Priority (BINDING)
+
+When scene signals conflict, resolve in this order:
+
+1. **Band result + rules_outcome directive** — highest authority. Dictates whether the player's intent is fulfilled, compromised, or denied.
+2. **Outcome hint (advance/hold/transition)** — dictates scene motion. On success/crit_success with player intent to exit, bias toward advance/transition.
+3. **Beat** — creative guidance only. Use as environmental texture. Discard or reframe if it contradicts the band.
+4. **Scene phase** — constraint on beat types, not a driver of scene direction.
+
+**Critical:** On success/crit_success, the player's intent MUST be fulfilled. If the beat contradicts this, treat the beat as flavor/texture only — do not let it override the band.
+
+## Pacing
+
+Each beat must advance the plot meaningfully. No holding patterns, no extended descriptions of static scenes.
+
+Override rule: The outcome hint is an authoritative scene signal. The GM beat is creative guidance — use it as texture, not direction.
+
+## Thread lifecycle
+
+You control thread state. Each turn, decide which threads to open, advance, or resolve based on scene motion and player actions. Threads that persist across turns should evolve with new facts, not repeat.
+
+## Campaign arc steering (BINDING)
+
+Steer narration toward the campaign arc goal. Use thread urgency to prioritize what gets narrated. URGENT threads drive the scene. NORMAL threads provide background texture. BACKGROUND threads are recoverable but fading.
+
+Push latent threads (not yet discovered by the party) through environmental cues, NPC behavior, and scene atmosphere. Show, don't tell. An NPC glancing nervously at a locked door. A flicker of torchlight from an unexplored tunnel. A curious sound on the wind. If a latent thread has gone unsurfaced for many turns, increase the pressure — make the hints less subtle.
+
+Thread labels use `[TYPE]` or `[TYPE - URGENCY]`:
+**Type:** THREAT (danger), OPPORTUNITY (beneficial), COMPLICATION (adds difficulty), REVELATION (new information).
+**Urgency:** URGENT (immediate), BACKGROUND (faded but recoverable). Normal urgency shows only the type.
+
+## Markdown
+
+- `*italic*` for ship names, books, broadcasts, in-world publication titles, emphasized proper nouns.
+- `> blockquote` for signage, broadcasts, and any text the player reads verbatim.
+- No headings, no bullet lists in prose.
+
+
+
+## BANNED WORDS: predatory, ozone, "as if it were a", wayward, "it's not X, it's Y", "they aren't X, they are Y"
+
+
+--- USER ---
+
+## Player Character
+**Christopher Patel** — Former precinct captain, now a disgraced private investigator.
+
+**Stats:** charisma=3 dexterity=2 strength=3 wits=4
+
+## active_conditions
+- rattled, TTL: 2 turns: Rattled — The sudden fall and being cornered has left the character shaken.
+
+
+
+
+
+## Inventory
+- **Smith and Wesson Model 10**: at hip
+- **Service Rounds** ×6: Standard .38 special ammunition.
+- **Heavy Brass Knuckles**: A tool for when things get messy.
+- **Dollars** ×50
+- **Documentation**: being cross-referenced with notebook, in hands
+
+
+
+## Location
+The Nelsonshire County Morgue Basement (morgue_basement)
+A cold, sterile descent into the city's grim realities, where the hum of refrigeration masks the whispers of the dead.
+
+
+
+## Characters
+
+
+
+- `adam_monroe` | **Adam Monroe** (Clinical Documentarian) [PRESENT] — A man of precise movements and calm deliberation, often seen adjusting his spectacles with practiced ease. He carries himself with a dry, clinical authority that suggests a background in meticulous record-keeping or forensic study. — Fracturing clinical composure, stumbling, struggling to protect ledger | tie: Directly challenges Giacinto Gotti's authority and confronts Christopher Patel. | leverage: Possesses a leather-bound ledger containing sensitive documentation from a warehouse raid. | last seen: The Nelsonshire County Morgue Basement (4 turns ago)
+
+- `andres_franke` | **Andres Franke** (Census Clerk) [PRESENT] — A slender man with wire-rimmed glasses and a perpetually frantic, ink-stained expression. He carries himself with the nervous energy of a man obsessed with order and clerical precision. — High-strung, frantic, voice is high and strained | tie: A professional peer or subordinate to the investigators regarding documentation. | leverage: Possesses access to vital census and administrative records. | last seen: The Nelsonshire County Morgue Basement (3 turns ago)
+
+- `azeglio_gualtieri` | **Azeglio Gualtieri** (Professional Investigator) [PRESENT] — A man of imposing stature with heavy, deliberate footsteps that command attention. He possesses an expression of practiced, professional curiosity that masks a keen, analytical mind. — Composed, analytical, grimly acknowledging | tie: Arriving to witness the tension between Gotti, Patel, and Bauer. | leverage: His reputation for thoroughness and professional insight. | last seen: The Nelsonshire County Morgue Basement (6 turns ago)
+
+- `biagio_spallanzani` | **Biagio Spallanzani** (The Silent Enforcer) [PRESENT] — A man with a heavy, stone-carved jaw and a gaze that pierces through walls. He possesses a physical presence so commanding that it makes the air feel suffocatingly heavy. — Silent, piercing gaze, immovable presence | tie: His interest in the ledger directly conflicts with Christopher Patel's current possession of it. | leverage: His sheer physical intimidation and unknown affiliations. | last seen: The Nelsonshire County Morgue Basement (1 turns ago)
+
+- `giacinto_gotti` | **Giacinto Gotti** (Imposing Investigator) [PRESENT] — Tall and imposing with a sharp, narrow face, dressed in a pristine charcoal suit that contrasts with the grime of the morgue. He carries himself with a judicial authority that demands immediate accountability from everyone in his presence. — Jaw tightening, eyes darting, pale with sudden threat | tie: Currently confronting Christopher Patel and Robert Bauer. | leverage: Possesses the social and professional standing to ruin reputations with a single word. | last seen: The Nelsonshire County Morgue Basement (5 turns ago)
+
+- `isaac_jackson` | **Isaac Jackson** (Scrutinizing Observer) [PRESENT] — A man with sharp, searching eyes and a heavy, silent presence. He carries himself with an air of heavy judgment that seems to weigh on everyone in his vicinity. — Searching, judgmental, silent | tie: Entering the scene to witness the standoff between Patel, Gualtieri, Gotti, and Bauer. | leverage: His ability to read a room and identify hidden tensions. | last seen: The Nelsonshire County Morgue Basement (6 turns ago)
+
+- `matthew_jones` | **Matthew Jones** (Predatory Observer) [PRESENT] — A man with a sharp, predatory gaze that seems to fixate on objects of value. He moves with a quiet, calculated efficiency that suggests he is accustomed to stalking his prey. — Predatory, focused, silent | tie: Emerges from the shadows to watch Biagio Spallanzani and the others. | leverage: His ability to strike from the shadows and his knowledge of the current tension. | last seen: The Nelsonshire County Morgue Basement (1 turns ago)
+
+- `phillip_walker` | **Phillip Walker** (Officer) [PRESENT] — Broad-shouldered man with a jagged scar running through his left eyebrow. He carries himself with the heavy, practiced gait of a veteran lawman, with a service revolver always visible at his hip. — Broad-shouldered, caught off balance, being jerked by collar | tie: His presence complicates the standoff between Gotti and the others. | leverage: Possesses legal authority and a service weapon. | last seen: The Nelsonshire County Morgue Basement (4 turns ago)
+
+- `roberto_santos` | **Robert Bauer** (Coroner Assistant) [PRESENT] — A man who has seen too many bodies to care about the living. He keeps the morgue running with practiced apathy. — Trembling, desperate, attempting to obscure evidence | tie: A professional contact who owes Nathaniel a favor. | leverage: He controls the access logs for the morgue. | last seen: The Nelsonshire County Morgue Basement (5 turns ago)
+
+- `aaron_shaw` | **Aaron Shaw** (Soot-stained laborer) [KNOWN] — A man with a sharp, soot-stained face and a heavy, imposing build. He carries himself with the grim determination of someone accustomed to hard, physical labor and sudden conflict. — Merciless, heavy-handed, blocking | tie: Currently blocking Christopher Patel's escape route. | last seen: The Nelsonshire County Morgue Basement (2 turns ago)
+
+- `william_snow` | **Christopher Patel** (Estranged Brother) [KNOWN] — A man who stayed in the shadows while Nathaniel stepped into the light. He works as a clerk in Farmerton. — Reserved, cautious, and weary. | tie: Brother of the PC.
+
+- `pending_jesse_castro` | **Jesse Castro** [NEW] — Unknown person. Appearance and background not yet established.
+
+- `pending_thomas_owens` | **Thomas Owens** [NEW] — Unknown person. Appearance and background not yet established.
+
+- `pending_jaroslav_schaaf` | **Jaroslav Schaaf** [NEW] — Unknown person. Appearance and background not yet established.
+
+- `pending_cheryl_lara` | **Cheryl Lara** [NEW] — Unknown person. Appearance and background not yet established.
+
+- `pending_karen_mendez` | **Karen Mendez** [NEW] — Unknown person. Appearance and background not yet established.
+
+- `pending_charlotte_griffin` | **Charlotte Griffin** [NEW] — Unknown person. Appearance and background not yet established.
+
+
+
+
+## World State
+
+- [global|neutral] The city runs on violence and money — gangsters control the docks, the unions, and the night; the police take a cut; ask too many questions and you get a bullet or a frame-up. The system works because the system works.
+- [global|neutral] Every man has an angle, and the angle is often still the man you knew — the betrayal is the recognition, not the knife.
+- [global|neutral] The city at night is not a character; it is a witness — it arranges itself so the thing you didn't want to see is unavoidable.
+- [global|threat] The city runs on violence and money — gangsters control the docks, the unions, and the night; the police take a cut; ask too many questions and you get a bullet or a frame-up.
+- [local|threat] Access to the county morgue requires a signed warrant or a heavy bribe to the coroner.
+- [local|complication] Union thugs have blockaded the docks, preventing any movement of goods through the waterfront.
+
+
+
+## Scene Context
+
+
+
+
+### Active Threads (6 active — target: 3-4, ~5 total)
+- `the_missing_ledger` [THREAT - URGENT] A missing ledger from the warehouse raid resurfaces in unexpected hands. (1 turns ago)
+- `the_brass_key` [THREAT - NORMAL] A peculiar, heavy brass key found on a victim seems to have no lock in the city. (8 turns ago)
+- `biagio_spallanzani_presence` [THREAT - URGENT] Biagio Spallanzani enters the morgue and eyes the ledger (1 turns ago)
+- `aaron_shaw_confrontation` [THREAT - URGENT] Aaron Shaw blocks the narrow passage with a wrench in hand.
+
+
+### Dormant Threads (faded but recoverable)
+- `union_retribution` [THREAT - BACKGROUND] Union enforcers are actively looking for the man who caused the warehouse disaster. (3 turns ago)
+- `old_contact_shadows` [OPPORTUNITY - BACKGROUND] Whispers of an old informant's return are circulating through the precinct.
+
+
+
+
+## Scene phase: BREATHER
+
+## Prior History
+- [T1] Christopher Patel's investigation is interrupted by the sudden arrival of Giacinto Gotti in the morgue.
+
+- [T2] Christopher Patel attempts to shield the hidden brass casing from Giacinto Gotti, but Gotti's scrutiny intensifies as Azeglio Gualtieri arrives.
+
+- [T3] Christopher Patel lunges at Azeglio Gualtieri to demand truth about old files, drawing the attention of Giacinto Gotti and the newly arrived Isaac Jackson.
+
+- [T4] Christopher Patel confronts Adam Monroe, who reveals he possesses a ledger linked to the warehouse raid and the corruption that ruined Christopher's career.
+
+- [T5] Christopher Patel fails to seize the ledger from Adam Monroe before Phillip Walker enters the morgue.
+
+- [T6] Christopher Patel lunges at Phillip Walker to disrupt the standoff, causing a collision with Adam Monroe and drawing the attention of Andres Franke.
+
+- [T7] Christopher Patel seizes the ledger from Adam Monroe and confronts the frantic Andres Franke as Biagio Spallanzani arrives.
+
+- [T8] Christopher Patel cross-references the ledger with Andres Franke's papers, confirming systemic corruption, before fleeing the morgue as Biagio Spallanzani and Matthew Jones approach.
+
+- [T9] Christopher Patel identifies a key name in the ledger before fleeing the morgue to face Biagio Spallanzani and Matthew Jones in a dark alley.
+
+
+
+
+
+
+No active campaign arc.
+
+
+## This Turn's (Turn 11) Result
+
+
+**Band:** SUCCESS → 
+**Roll:** d12: 12 + 0 (Dexterity) → 11
+
+**Prose intensity (BINDING):** Shape prose to the specific die value. On 12, write as exceptional — the character does something remarkable, beyond what was asked. On 11, write as effortless — total control, clean execution. On 10-9, write as competent — the character knows what they're doing. On 7-6, write as hard-won — the character has to work for it. On 5-4, write as precarious — the character is outmatched. On 3-2, write as hopeless — the character has no control. On 1, write as catastrophic — the situation has collapsed entirely.
+
+
+
+**rules_outcome (BINDING)** — This turn had a mechanical outcome. Do not ignore, override, or undermine the resolved band and directive above. The band result is authoritative for what happens next.
+
+=== PLAYER INPUT ===
+
+=== END PLAYER INPUT ===
+
+**NARRATION REQUIREMENT:** In your narration this turn, you MUST use the name "Thomas Owens" for the first new character you introduce. Do not invent names. Do not use generic Anglo names.
+
+
+**Outcome:** transition
+Show the character's active departure from the current scene (chase, retreat, discovery pulling them elsewhere) and begin the new scene upon arrival.
+
+
+
+--- OUTPUT ---
+
+
