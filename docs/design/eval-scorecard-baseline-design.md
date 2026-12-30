@@ -46,7 +46,7 @@ These were decided by the owner on 2026-12-27 and 2026-12-28. Do not reopen them
    | Server | Address | Model name to pass |
    |---|---|---|
    | Joseph (LM Studio) | `http://10.75.100.51:1234/v1` | `gemma-4-26b-a4b-it-abliterated-i1` |
-   | Mac (MLX) | `http://10.75.100.50:8000/v1` | `leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx` |
+   | Mac (MLX) | `http://10.75.100.50:8000/v1` | `mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq` |
 
    `config.yaml` names a different default model (`gemma-4-26b-a4b-it`) and only the Joseph address, so every command must set the model and the server explicitly or take them from the run's own metadata.
 6. **No scripted probes.** The baseline uses ordinary playthroughs, generated the same non-deterministic way as earlier runs. The owner rejected injecting fixed events into baseline runs because it would change how the game is played.
@@ -350,7 +350,7 @@ Commit everything from Steps 1 to 6 in one commit on `main`, with the message pr
    curl -s http://10.75.100.50:8000/v1/models
    ```
 
-   Joseph must list `gemma-4-26b-a4b-it-abliterated-i1`. The Mac must list exactly one model, expected to be `leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx`; if the name differs, use the name the Mac reports in every Mac command below and tell the owner. If either server does not answer, tell the owner and stop. Do not load, unload or switch models on either server.
+   Joseph must list `gemma-4-26b-a4b-it-abliterated-i1`. The Mac must list exactly one model, expected to be `mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq`; if the name differs, use the name the Mac reports in every Mac command below and tell the owner. If either server does not answer, tell the owner and stop. Do not load, unload or switch models on either server.
 
 **7b. Check that the two servers write alike**
 
