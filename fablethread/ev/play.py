@@ -345,7 +345,17 @@ def _get_git_info() -> dict[str, str | bool]:
     return info
 
 
-def _write_run_meta(session_dir: Path, pack: str | None, max_turns: int) -> None:
+def _write_run_meta(
+    session_dir: Path,
+    pack: str | None,
+    max_turns: int,
+    *,
+    persona: str = "",
+    model: str = "",
+    host: str = "",
+    world_enabled: bool = True,
+    flags: list[str] | None = None,
+) -> None:
     """Write run-meta.yaml into the session directory."""
     import yaml
     git = _get_git_info()
@@ -356,6 +366,11 @@ def _write_run_meta(session_dir: Path, pack: str | None, max_turns: int) -> None
         "git_tag": git["git_tag"],
         "git_dirty": git["git_dirty"],
         "pack": pack or "unknown",
+        "persona": persona,
+        "model": model,
+        "host": host,
+        "world_enabled": world_enabled,
+        "flags": flags or [],
         "max_turns": max_turns,
         "actual_turns": None,
         "duration_ms": None,
@@ -366,18 +381,39 @@ def _write_run_meta(session_dir: Path, pack: str | None, max_turns: int) -> None
         yaml.dump(meta, f, default_flow_style=False, sort_keys=False)
 
 
+def _finalize_run_meta(session_dir: Path, actual_turns: int, duration_ms: float) -> None:
+    """Fill in actual_turns and duration_ms in an existing run-meta.yaml."""
+    import yaml
+    meta_path = session_dir / "run-meta.yaml"
+    if not meta_path.exists():
+        return
+    with open(meta_path) as f:
+        meta = yaml.safe_load(f) or {}
+    meta["actual_turns"] = actual_turns
+    meta["duration_ms"] = round(duration_ms)
+    with open(meta_path, "w") as f:
+        yaml.dump(meta, f, default_flow_style=False, sort_keys=False)
+
+
 def _create_play_session(
     pack: str | None = None,
     packs_dir: Path | None = None,
     max_turns: int = 20,
+    group_suffix: str = "",
+    *,
+    persona: str = "",
+    model: str = "",
+    host: str = "",
+    world_enabled: bool = True,
+    flags: list[str] | None = None,
 ) -> Path:
     now = datetime.now()
 
-    # Build grouping dir: YYYY-MM-DD_{tag}_{sha8}
+    # Build grouping dir: YYYY-MM-DD_{tag}_{sha8}[-group-suffix]
     git = _get_git_info()
     tag = str(git["git_tag"])
     sha = str(git["git_sha"])
-    group_name = now.strftime("%Y-%m-%d") + f"_{tag}_{sha}"
+    group_name = now.strftime("%Y-%m-%d") + f"_{tag}_{sha}" + group_suffix
 
     # Build run dir: HHMM_{pack}_{max_turns}t
     pack_label = pack or "unknown"
@@ -392,7 +428,11 @@ def _create_play_session(
     else:
         init_save_dir(session_dir, default_world_state())
 
-    _write_run_meta(session_dir, pack, max_turns)
+    _write_run_meta(
+        session_dir, pack, max_turns,
+        persona=persona, model=model, host=host,
+        world_enabled=world_enabled, flags=flags,
+    )
 
     latest_link = EV_SAVES_DIR / "latest"
     if latest_link.is_symlink() or latest_link.exists():
@@ -421,6 +461,9 @@ def _build_play_config(flags: dict[str, str], session_config: dict[str, Any] | N
         for section in ("ruling", "extract", "narrate"):
             raw_cfg.setdefault("llm", {}).setdefault(section, {})["temperature"] = temp
 
+    if "host" in flags:
+        raw_cfg.setdefault("llm", {})["host"] = flags["host"]
+
     config = build_engine_config(raw_cfg)
 
     if "no-sanitize" in flags:
@@ -429,6 +472,9 @@ def _build_play_config(flags: dict[str, str], session_config: dict[str, Any] | N
         no_sanitize = session_config.get("no_sanitize", session_config.get("no-sanitize"))
         if no_sanitize:
             config.sanitize_every = 0
+
+    if "no-world" in flags:
+        config.world_enabled = False
 
     return config
 
@@ -452,9 +498,18 @@ def _load_pack_params(pack_id: str | None, packs_dir: Path | None = None) -> tup
     )
 
 
-def _interactive_session(config: EngineConfig, pack: str | None = None) -> None:
+def _interactive_session(
+    config: EngineConfig,
+    pack: str | None = None,
+    group_suffix: str = "",
+    run_flags: list[str] | None = None,
+) -> None:
     _, name_locales, narrator_rules, world_rules, factions, _, _, use_male_only = _load_pack_params(pack)
-    session_dir = _create_play_session(pack=pack)
+    session_dir = _create_play_session(
+        pack=pack, group_suffix=group_suffix,
+        persona="", model=config.model, host=config.host,
+        world_enabled=config.world_enabled, flags=run_flags,
+    )
     state = _ensure_seed_generated(session_dir, pack, config)
 
     turns_played = 0
@@ -517,13 +572,19 @@ def _llm_session(
     llm_checkers: bool = False,
     persona: str | None = None,
     custom_persona: str | None = None,
+    group_suffix: str = "",
+    run_flags: list[str] | None = None,
 ) -> None:
     _, name_locales, narrator_rules, world_rules, factions, _, style, use_male_only = _load_pack_params(pack)
 
     if save_dir is not None:
         state = load_state(save_dir)
     else:
-        session_dir = _create_play_session(pack=pack, max_turns=max_turns)
+        session_dir = _create_play_session(
+            pack=pack, max_turns=max_turns, group_suffix=group_suffix,
+            persona=persona or "", model=config.model, host=config.host,
+            world_enabled=config.world_enabled, flags=run_flags,
+        )
         state = _ensure_seed_generated(session_dir, pack, config)
         save_dir = session_dir
 
@@ -546,6 +607,7 @@ def _llm_session(
     for h in stdout_handlers:
         h.setLevel(logging.CRITICAL + 1)
 
+    t_session_start = time.monotonic()
     for turn_i in range(max_turns):
         context_parts = []
 
@@ -645,6 +707,9 @@ def _llm_session(
     for h in stdout_handlers:
         h.setLevel(logging.INFO)
 
+    duration_ms = (time.monotonic() - t_session_start) * 1000
+    _finalize_run_meta(save_dir, turns_played, duration_ms)
+
     print()
     print(f"Session ended. Turns: {turns_played}")
     print(f"Traces: {', '.join(trace_ids)}")
@@ -725,7 +790,7 @@ def _llm_session(
                 "git_branch": git_branch,
                 "actual_turns": turns_played,
                 "max_turns": max_turns,
-                "duration_ms": 0,
+                "duration_ms": round(duration_ms),
                 "pass_rate": pass_rate,
                 "rubric_areas": rubric_areas,
                 "prev_run": None,
@@ -748,9 +813,17 @@ def _print_missing_pack_error(flags: dict[str, str]) -> None:
     print(msg, file=sys.stderr)
 
 
+def _flags_to_list(flags: dict[str, str]) -> list[str]:
+    """Serialize the parsed flag dict back to a command-line-style list."""
+    out: list[str] = []
+    for name, value in flags.items():
+        out.append(f"--{name}" if value == "true" else f"--{name} {value}")
+    return out
+
+
 def cmd_play(flags: dict[str, str], args: list[str]) -> None:
     if "help" in flags:
-        print("Usage: ev.py play <input> [--save-dir DIR] [--no-sanitize] [--model MODEL] [--temp TEMP] [--pack PACK]")
+        print("Usage: ev.py play <input> [--save-dir DIR] [--no-sanitize] [--no-world] [--model MODEL] [--host URL] [--temp TEMP] [--pack PACK] [--group-suffix TEXT]")
         print("       ev.py play --llm [--persona NAME] [--custom-persona TEXT] [--turns N] [--pack PACK]")
         print("       ev.py play --interactive [--pack PACK]")
         print("       ev.py play --resume [--save-dir DIR]")
@@ -758,6 +831,9 @@ def cmd_play(flags: dict[str, str], args: list[str]) -> None:
         print("Flags:")
         print("  --save-dir DIR          Use existing save")
         print("  --no-sanitize           Skip thread sanitizer (~5-10s faster)")
+        print("  --no-world              Skip the World step (ablation runs)")
+        print("  --host URL              Model server address, default llm.host from config.yaml (must end in /v1, no trailing slash)")
+        print("  --group-suffix TEXT     Text appended to the group directory name (the Mac runs use -mlx)")
         print("  --model NAME            Override LLM model")
         print("  --temp N                Override temperature")
         print("  --pack NAME             Start with a pack (required for new sessions)")
@@ -774,6 +850,9 @@ def cmd_play(flags: dict[str, str], args: list[str]) -> None:
         print("  --help                  Show this help")
         sys.exit(0)
 
+    group_suffix = (flags.get("group-suffix") or "") + ("-no-world" if "no-world" in flags else "")
+    run_flags = _flags_to_list(flags)
+
     if "interactive" in flags:
         if "resume" in flags:
             print("--resume is not supported with --interactive mode", file=sys.stderr)
@@ -783,7 +862,7 @@ def cmd_play(flags: dict[str, str], args: list[str]) -> None:
         if not pack_id and "save-dir" not in flags:
             _print_missing_pack_error(flags)
             sys.exit(1)
-        _interactive_session(config, pack=pack_id)
+        _interactive_session(config, pack=pack_id, group_suffix=group_suffix, run_flags=run_flags)
         sys.exit(0)
 
     if "llm" in flags:
@@ -832,11 +911,13 @@ def cmd_play(flags: dict[str, str], args: list[str]) -> None:
             llm_checkers="llm-checkers" in flags,
             persona=flags.get("persona"),
             custom_persona=flags.get("custom-persona"),
+            group_suffix=group_suffix,
+            run_flags=run_flags,
         )
         sys.exit(0)
 
     if len(args) < 2:
-        print("Usage: ev.py play <input> [--save-dir DIR] [--no-sanitize] [--model MODEL] [--temp TEMP] [--pack PACK]", file=sys.stderr)
+        print("Usage: ev.py play <input> [--save-dir DIR] [--no-sanitize] [--no-world] [--model MODEL] [--host URL] [--temp TEMP] [--pack PACK] [--group-suffix TEXT]", file=sys.stderr)
         sys.exit(1)
 
     input_text = args[1]
@@ -853,11 +934,19 @@ def cmd_play(flags: dict[str, str], args: list[str]) -> None:
         save_dir = Path(flags["save-dir"])
         state = load_state(save_dir)
     elif pack_id:
-        session_dir = _create_play_session(pack=pack_id, max_turns=2)
+        session_dir = _create_play_session(
+            pack=pack_id, max_turns=2, group_suffix=group_suffix,
+            persona=flags.get("persona") or "", model=config.model, host=config.host,
+            world_enabled=config.world_enabled, flags=run_flags,
+        )
         save_dir = session_dir
         state = _ensure_seed_generated(session_dir, pack_id, config)
     else:
-        session_dir = _create_play_session(max_turns=2)
+        session_dir = _create_play_session(
+            max_turns=2, group_suffix=group_suffix,
+            persona=flags.get("persona") or "", model=config.model, host=config.host,
+            world_enabled=config.world_enabled, flags=run_flags,
+        )
         save_dir = session_dir
         state = load_state(save_dir)
 

@@ -1,4 +1,4 @@
-.PHONY: install run dev fmt lint test test-v test-x typecheck check deadcode css clean new-game roadmap vendor kill eval eval-fast eval-judge-only eval-pack eval-all full-eval clean-pycache
+.PHONY: install run dev fmt lint test test-v test-x typecheck check deadcode css clean new-game roadmap vendor kill eval eval-fast eval-judge-only eval-pack eval-all clean-pycache
 
 install:
 	uv sync
@@ -65,6 +65,3 @@ vendor:
 
 clean:
 	rm -rf .venv dist build *.egg-info __pycache__ .pytest_cache
-
-full-eval:
-	bash scripts/eval/run-cycle.sh

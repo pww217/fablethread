@@ -920,15 +920,25 @@ async def _run_async_cleanup(
     beat_candidates: list[dict[str, Any]] = []
     world_state = state
     world_usage: dict[str, int] = {"tokens_in": 0, "tokens_out": 0}
-    t_world = asyncio.get_event_loop().time()
-    try:
-        world_state, beat_candidates, world_system_text, world_user_text, world_raw_response, world_usage = await _run_world_step(
-            env, state, pctx.narrative, pctx.pc, config, trace_id, turn_no,
+    if not config.world_enabled:
+        # Ablation switch (I-49): skip the World step; the initialised values
+        # above stand and beat_candidates stays empty.
+        _log.info(
+            "turn.world_skipped trace_id=%s turn=%d",
+            trace_id, state.meta.turn,
+            extra={"trace_id": trace_id, "turn": state.meta.turn},
         )
-    except Exception as exc:
-        _log.warning("world step failed: %s", exc, extra={"trace_id": trace_id})
-        _log.debug("turn.world_failed trace_id=%s turn=%d error=%s", trace_id, state.meta.turn, exc)
-    world_ms = (asyncio.get_event_loop().time() - t_world) * 1000
+        world_ms = 0.0
+    else:
+        t_world = asyncio.get_event_loop().time()
+        try:
+            world_state, beat_candidates, world_system_text, world_user_text, world_raw_response, world_usage = await _run_world_step(
+                env, state, pctx.narrative, pctx.pc, config, trace_id, turn_no,
+            )
+        except Exception as exc:
+            _log.warning("world step failed: %s", exc, extra={"trace_id": trace_id})
+            _log.debug("turn.world_failed trace_id=%s turn=%d error=%s", trace_id, state.meta.turn, exc)
+        world_ms = (asyncio.get_event_loop().time() - t_world) * 1000
     _log.debug("turn.world_complete trace_id=%s turn=%d beats=%d world_ms=%d", trace_id, state.meta.turn, len(beat_candidates or []), round(world_ms, 1))
 
     state = world_state.set_beat_candidates(beat_candidates or [])

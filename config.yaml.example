@@ -61,5 +61,8 @@ game:
   # Max entries in recent_beats history passed to world step
   recent_beats_max: 5
 
+  # World step switch (ablation): false skips the World step (ev.py play --no-world)
+  world_enabled: true
+
   debug:
     enabled: true

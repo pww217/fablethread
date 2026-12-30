@@ -385,6 +385,8 @@ def cmd_prompt_eval_call(
     save_dir: Path,
     scenario: PromptEvalScenario,
     from_events: bool = False,
+    host: str | None = None,
+    model: str | None = None,
 ) -> None:
     """Render prompts, call LLM, run checks, print results."""
     turn_ev = find_turn(events, scenario.turn)
@@ -410,6 +412,10 @@ def cmd_prompt_eval_call(
 
     # Call LLM
     raw_cfg = load_config()
+    if host:
+        raw_cfg.setdefault("llm", {})["host"] = host
+    if model:
+        raw_cfg.setdefault("llm", {})["model"] = model
     config = build_engine_config(raw_cfg)
     temp = scenario.temp if scenario.temp is not None else 0.7
 
@@ -613,11 +619,13 @@ def cmd_prompt_eval(flags: dict[str, str], args: list[str]) -> None:
         print("      --model MODEL     Override model")
         print("      --temp TEMP       Override temperature")
         print()
-        print("  call <scenario.yaml> [--from-events]")
+        print("  call <scenario.yaml> [--from-events] [--host URL] [--model NAME]")
         print("    Render prompts from a scenario, optionally call LLM and check results.")
         print()
         print("    Flags:")
         print("      --from-events     Use stored output instead of calling LLM")
+        print("      --host URL        Model server address, default llm.host from config.yaml (must end in /v1, no trailing slash)")
+        print("      --model NAME      Override model")
         sys.exit(0)
 
     if len(args) < 2:
@@ -626,7 +634,7 @@ def cmd_prompt_eval(flags: dict[str, str], args: list[str]) -> None:
         print("  seed <pack> [--model MODEL] [--temp TEMP]")
         print("  narrate-seed <save-dir> [--model MODEL] [--temp TEMP]")
         print("  dump <save-dir> --turn N [--stream STREAM] [--all] [--user-only] [--from-events]")
-        print("  call <scenario.yaml> [--from-events]")
+        print("  call <scenario.yaml> [--from-events] [--host URL] [--model NAME]")
         sys.exit(1)
 
     subcmd = args[0]
@@ -670,13 +678,16 @@ def cmd_prompt_eval(flags: dict[str, str], args: list[str]) -> None:
 
     elif subcmd == "call":
         if len(args) < 2:
-            print("Usage: ev.py prompt-eval call <scenario.yaml> [--from-events]", file=sys.stderr)
+            print("Usage: ev.py prompt-eval call <scenario.yaml> [--from-events] [--host URL] [--model NAME]", file=sys.stderr)
             sys.exit(1)
         scenario_path = Path(args[1])
         scenario = load_prompt_scenario(scenario_path)
 
         events = load_events(Path(scenario.save) / "events.jsonl")
-        cmd_prompt_eval_call(events, Path(scenario.save), scenario, from_events=from_events)
+        cmd_prompt_eval_call(
+            events, Path(scenario.save), scenario, from_events=from_events,
+            host=flags.get("host"), model=flags.get("model"),
+        )
 
     else:
         print(f"Error: unknown subcommand '{subcmd}'", file=sys.stderr)

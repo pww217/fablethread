@@ -9,7 +9,7 @@
 | `fablethread/models/` | Pydantic models: state, extraction, rules, config; `CompendiumNpcAdd` (write-once: seed + first appearance), `CompendiumNpcUpdate` (updatable: subsequent scenes); `NPCEntry` has `disposition` field |
 | `fablethread/errors.py` | ErrorKind constants + LlmcError exception hierarchy |
 | `fablethread/engine/__init__.py` | Re-exports public APIs; LLM client re-exports; turn lock helpers |
-| `fablethread/engine/config.py` | EngineConfig dataclass (fields: convergence_alpha, convergence_enter_threshold, convergence_exit_threshold, RISING_min, CLIMAX_min, BREATHER_min, climax_turn_limit, extension_max, roll_starvation_threshold, threat_density_threshold, prepare_seed_temperature=0.4, prepare_seed_top_p=0.95, etc.); CheckerConfig threshold fields; turn lock management; Jinja env setup |
+| `fablethread/engine/config.py` | EngineConfig dataclass (fields: convergence_alpha, convergence_enter_threshold, convergence_exit_threshold, RISING_min, CLIMAX_min, BREATHER_min, climax_turn_limit, extension_max, roll_starvation_threshold, threat_density_threshold, world_enabled, prepare_seed_temperature=0.4, prepare_seed_top_p=0.95, etc.); CheckerConfig threshold fields; turn lock management; Jinja env setup |
 | `fablethread/engine/turn.py` | `run_turn()` orchestrator (~210 lines, down from 667); extracted subroutines: `_narrate_phase()` (narration streaming), `_extract_phase()` (extraction pipeline + metrics), `_apply_phase()` (delta application + rejection), `_persist_and_async_cleanup()` (event building, prompt logging, async sanitize/world, save); pipeline (rules→narrate→extract→apply→persist); end-of-turn async phases (Sanitize + World) after yield("complete"); deferred atomic write block with last_turn_state capture; events.jsonl includes `scene.total_ms`, `state.total_ms`, `record.total_ms` top-level fields for per-sub-stream duration tracking |
 | `fablethread/engine/turn_context.py` | TurnContext + PacingContext dataclasses |
 | `fablethread/engine/turn_state.py` | State delta application: thread updates, arc resolution, thread resolutions, validation, NPC lifecycle decay, TTL condition expiration (`_expire_conditions` — delegates decrement/removal to `state.expire_conditions()`); LongTermObjective.started_turn on arc resolve; location-change NPC demotion: `last_seen_location` stamping guard (new NPCs get location stamped, existing NPCs keep tracked location); compendium update handler with `last_presence_turn` tracking |
@@ -47,7 +47,7 @@
 | `fablethread/ev/inspect.py` | Inspection commands: summary, timing, turn, prompt |
 | `fablethread/ev/deltas.py` | Deltas and mechanics commands |
 | `fablethread/ev/state_tools.py` | State commands: state, diff, trace, search, threads, beats |
-| `fablethread/ev/play.py` | Play command: single-turn/interactive/LLM modes. PC prompt includes inventory, arc goal, recent turns (last 2-3 actions + outcomes), latest narrative |
+| `fablethread/ev/play.py` | Play command: single-turn/interactive/LLM modes. PC prompt includes inventory, arc goal, recent turns (last 2-3 actions + outcomes), latest narrative. Flags: `--no-world` (World step off), `--host URL`, `--group-suffix TEXT`. Writes `run-meta.yaml` (git info, pack, persona, model, host, world_enabled, flags, max_turns; `actual_turns` and `duration_ms` filled at run end) |
 | `fablethread/ev/persona.py` | 9 persona presets + custom. Aggressive, cautious, absurd, explorer, driven, opportunist, completionist, speedrunner, custom. Each includes arc goal priority, self-preservation, concrete action rule, decision framework, persona-specific style, explicit repetition-avoidance rule |
 | `fablethread/ev/session_config.py` | Session config: ev.yaml loading, flag resolution |
 | `fablethread/ev/init.py` | Creates save dir + ev.yaml |
@@ -56,12 +56,14 @@
 | `fablethread/ev/audit.py` | Audit commands: state history, conditions, NPC ghosting, storyteller, threads |
 | `fablethread/ev/compat.py` | Detects changes vs extraction_context format mismatches |
 | `fablethread/ev/eval.py` | Batch scenario runner: YAML scenarios → checkers → Markdown report; `eval compare` for cross-run checker comparison |
-| `fablethread/ev/prompt_eval.py` | Fast prompt testing: dump (render only), call (render + LLM + check) |
+| `fablethread/ev/prompt_eval.py` | Fast prompt testing: dump (render only), call (render + LLM + check); `call` accepts `--host URL` and `--model NAME` overrides |
+| `fablethread/ev/scorecard.py` | Scorecard command: per-run `scorecard.md` and group `SCORECARD.md` from events.jsonl + state.yaml + run-meta.yaml. Criteria C-2..C-8 (world trace, relief/pushback, thread pickup, consistency, rhythm, hook payoff) judged by the run's own model via `LLMJudge`; defect-signal section runs the deterministic checkers as failed-turn counts. No pass rates |
+| `fablethread/ev/scorecard_lexicon.py` | Dramatic-action word list for C-2 and C-7 (`DRAMATIC_ACTION_PATTERNS`, `is_dramatic_action()`) |
 | `fablethread/ev/scenario.py` | YAML scenario loader: Scenario, TurnAssert dataclasses |
 | `fablethread/ev/__init__.py` | CLI dispatch: lazy import of subcommands |
-| `fablethread/ev/checkers/` | Checker framework: @register_checker, 28 deterministic + 3 LLM checkers |
+| `fablethread/ev/checkers/` | Checker framework: @register_checker, 42 deterministic + 4 LLM checkers |
 | `fablethread/ev/checkers/ruling.py` | Ruling checkers: `ruling_reason_quality`, `ruling_band_distribution`, `ruling_intent_match` |
-| `fablethread/ev/checkers/convergence.py` | Convergence checker: `convergence_components` |
+| `fablethread/ev/checkers/convergence_ema.py` | Convergence EMA checker: `convergence_ema` |
 | `fablethread/ev/checkers/pacing_convergence.py` | Phase transition signals, convergence recomputation (6 components, no stall_floor), directive-beat alignment |
 | `fablethread/ev/checkers/state.py` | State checkers: `location_description_consistency`, `world_state_facts` |
 | `fablethread/personality.py` | NpcPersonality dataclass; 12 archetype registry; assign_personality() |
@@ -124,7 +126,7 @@
 | **Checkers reference** | [CHECKERS.md](../ev/CHECKERS.md) |
 | **Eval run storage** | [EVAL-RUNS.md](../ev/EVAL-RUNS.md) |
 | **State reference** | [STATE-REFERENCE.md](../ev/STATE-REFERENCE.md) |
-| **Eval scenarios** | [RUBRIC.md](../ev/RUBRIC.md) |
+| **Defect signals (checker list)** | [RUBRIC.md](../ev/RUBRIC.md) |
 
 ## Cross-module contracts (summary)
 

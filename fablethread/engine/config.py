@@ -74,6 +74,8 @@ class EngineConfig:
     recent_beats_max: int = 8
     # Gate for de-escalation flag on successful rolls
     thread_deescalate_on_success: bool = True
+    # World step switch (ablation): false skips the World step entirely
+    world_enabled: bool = True
     # TTL (in turns) for resolved arcs and completed threads kept in prompt context
 
     # Difficulty curve preset (forgiving/balanced/demanding)
@@ -215,6 +217,8 @@ def build_engine_config(
         ),
 
         recent_beats_max=int(game.get("recent_beats_max", 5)),
+
+        world_enabled=bool(game.get("world_enabled", True)),
 
         difficulty_curve=game.get("difficulty_curve", "balanced"),
         scene_pressure_threshold=int(game.get("scene_pressure_threshold", 3)),

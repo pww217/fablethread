@@ -39,17 +39,29 @@ evals/runs/
 Auto-generated on `play --llm` or `play` with a pack (gitignored):
 
 ```yaml
-run:
-  timestamp: "2026-06-16T09:30:00"
-  git_sha: "a1b2c3d4"
-  git_branch: "feature/arc-refactor"
-  tag: "fix-pack-loading"
-  pack: "noir-1930s"
-  persona: "aggressive"
-  turns: 10
-  model: "mlx-community/gemma-4-26b-a4b-it-mxfp8"
-  temperature: 0.7
+created_at: "2026-06-16T09:30:00"
+git_sha: "a1b2c3d4"
+git_branch: "main"
+git_tag: "0.32.3"
+git_dirty: false
+pack: "noir-1930s"
+persona: "aggressive"
+model: "gemma-4-26b-a4b-it-abliterated-i1"
+host: "http://10.75.100.51:1234/v1"
+world_enabled: true
+flags:
+  - --llm
+  - --turns 30
+  - --pack noir-1930s
+  - --persona aggressive
+  - --auto-report
+max_turns: 30
+actual_turns: 30
+duration_ms: 1830000
+pass_rate: null
 ```
+
+`actual_turns` and `duration_ms` are filled in when the run ends. `host` and `model` record which server wrote the run, so the scorecard can judge each run with the model that wrote it.
 
 ## Creating runs
 
@@ -105,16 +117,20 @@ Reports are rendered from `evals/ev-tooling/templates/report.md.j2`. The templat
 .venv/bin/python scripts/debug/ev.py check --all \
     --save-dir evals/runs/latest
 
-# Multi-persona eval (3 packs × 3 personas = 9 runs)
-for pack in noir-1930s zombie-survival fantasy-quest; do
-  for persona in aggressive cautious explorer; do
-    .venv/bin/python scripts/debug/ev.py play --llm --turns 10 \
-      --pack "$pack" --persona "$persona"
-    .venv/bin/python scripts/debug/ev.py check --all \
-      --save-dir evals/runs/latest
-  done
-done
+# Multi-run eval: see the baseline procedure below
 ```
+
+## Baseline procedure
+
+The December 2026 baseline is a fixed set of 15 runs: five pairings (pack × persona), two baseline runs each, plus one World-step-off (`--no-world`) run per pairing. The full procedure, including the exact command lines, is Step 7 of `docs/design/eval-scorecard-baseline-design.md`. In summary:
+
+1. **Pre-checks.** The tree is clean (`git status --porcelain --untracked-files=no` prints nothing) and both servers answer with the expected model (`curl -s http://10.75.100.51:1234/v1/models`, `curl -s http://10.75.100.50:8000/v1/models`). Never load, unload or switch models on a server.
+2. **Backend check.** Send the same two engine prompts (`evals/scenarios/backend-check-narrate.yaml`, `backend-check-ruling.yaml`) to both servers with `prompt-eval call --host ... --model ...`, judge the four replies, and write `evals/reports/baseline-2026-12/backend-check/VERDICT.md`. If the verdict is `different`, all 15 runs go to Joseph.
+3. **Ten baseline runs.** Mac: noir-1930s/driven and space-western/speedrunner, each with `--host http://10.75.100.50:8000/v1 --model <mac model> --group-suffix -mlx`. Joseph: zombie-survival/cautious, golden-piracy/completionist and allied-ww2/aggressive, each with `--host http://10.75.100.51:1234/v1 --model gemma-4-26b-a4b-it-abliterated-i1`. All use `--llm --turns 30 --auto-report`. One run per server at a time; a run is started as a background command; its `run-meta.yaml` is checked for host/model/pack/persona shortly after it starts; a run that stops before 30 turns is repeated once.
+4. **Five ablation runs.** The same command lines with `--no-world` added, started only after all ten baseline runs are complete. Their group directories end in `-no-world` / `-mlx-no-world`.
+5. **Score and preserve.** `ev.py scorecard --save-dir <run-dir>` for each of the 15 runs (no `--host`/`--model` flags, so each run is judged by the model that wrote it), then the group report with `--group` per baseline group directory and `--compare` per World-step-off group directory. Copy `SCORECARD.md` and each run's `scorecard.md` (renamed `<run-dir-name>.scorecard.md`) into `evals/reports/baseline-2026-12/` and commit it.
+
+Never use `evals/runs/latest` in the baseline procedure; always pass the explicit run directory.
 
 ## Git tracking
 

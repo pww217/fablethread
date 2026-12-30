@@ -1,5 +1,7 @@
 # Checker Library Reference
 
+Checkers are defect signals, not a rubric: each one names a mechanic that can break, and a finding is a defect to investigate rather than a score. There is no pass rate. The scorecard (`ev.py scorecard`, see `COMMANDS.md`) is how a run is read: it shows the deterministic checkers per run as counts of failed turns, alongside the design criteria measures.
+
 ## Overview
 
 Each checker is an individual mechanical invariant registered with
@@ -19,14 +21,14 @@ Checkers are organized by domain:
 - **NPCs**: `npc_presence`, `compendium_lifecycle`
 - **Sanitizer**: `sanitizer_lifecycle`
 - **Ruling**: `ruling_reason_quality`, `ruling_band_distribution`, `ruling_intent_match`
-- **Convergence**: `convergence_components`
+- **Convergence**: `convergence_ema`, `convergence_recompute`, `convergence_threshold_context`
 - **State**: `location_description_consistency`, `world_state_facts`
 - **LLM-based**: `directive_tone_match`, `beat_narrative_chain`, `state_fidelity`
 - **Scenario assertions**: `turn_assert` (called programmatically by eval runner, not in default registry)
 
-## Eval Rubric
+## Defect signals
 
-When inspecting a game, check one area at a time rather than running all checkers at once. See [RUBRIC.md](RUBRIC.md) for the prioritized checklist with what to look for, commands, and red flags per mechanic area.
+The deterministic checkers are listed, one line each, under "Defect signals" in [RUBRIC.md](RUBRIC.md). When inspecting a game, check one area at a time rather than running all checkers at once.
 
 ## Checkers
 

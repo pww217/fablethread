@@ -77,7 +77,10 @@ All tabular commands filter compaction events by default. Use `--include-compact
 |------|--------|
 | `--save-dir DIR` | Use existing save |
 | `--no-sanitize` | Skip thread sanitizer (~5-10s faster) |
+| `--no-world` | Skip the World step (ablation runs; group directory gains `-no-world`) |
 | `--model NAME` | Override LLM model |
+| `--host URL` | Override the model server address (full URL ending in `/v1`, e.g. `http://10.75.100.50:8000/v1`) |
+| `--group-suffix TEXT` | Add a marker to the group directory name (e.g. `-mlx` for Mac runs) |
 | `--temp N` | Override temperature |
 | `--pack NAME` | Start with a pack (required for new sessions) |
 | `--persona NAME`     | Preset: aggressive, cautious, absurd, explorer, driven, opportunist, completionist, speedrunner (or `custom`) |
@@ -152,7 +155,22 @@ ev.py prompt-eval dump <save-dir> --turn N --stream <stream> --from-events
 # Render + LLM + check
 ev.py prompt-eval call <scenario.yaml>
 ev.py prompt-eval call <scenario.yaml> --from-events
+ev.py prompt-eval call <scenario.yaml> --host http://10.75.100.50:8000/v1 --model <model-name>
 ```
+
+`prompt-eval call --host` and `--model` override the server address and model for that call, so the same scenario can be sent to more than one server. Without them the values from `config.yaml` are used.
+
+## Scorecard — read a run
+
+```bash
+# Per-run scorecard (writes scorecard.md in the run directory)
+ev.py scorecard --save-dir evals/runs/<group>/<run> [--host URL] [--model NAME]
+
+# Group report (writes scorecard.md per run and SCORECARD.md in the first group directory)
+ev.py scorecard --group DIR [--group DIR ...] [--compare DIR [--compare DIR ...]] [--host URL] [--model NAME]
+```
+
+The judge is the model recorded in each run's `run-meta.yaml`, so a run is judged by the model that wrote it. `--host` and `--model` override that. A run whose metadata lacks them (every run older than this change) needs both flags. `--group` and `--compare` may each be repeated, because runs on either side of midnight, or on different servers, land in different group directories.
 
 ## Audit commands (specialized)
 
@@ -251,4 +269,4 @@ Events are one JSON line per turn in `events.jsonl`. Key fields:
 | 12. Format | `compat` | extraction_context present |
 | 13. Threads | `threads --summary`, `thread-audit` | Resolution rate, hallucinated threads |
 
-For detailed checker docs see [CHECKERS.md](CHECKERS.md). For the full rubric see [RUBRIC.md](RUBRIC.md).
+For detailed checker docs see [CHECKERS.md](CHECKERS.md). The defect-signal checker list is in [RUBRIC.md](RUBRIC.md); the scorecard (`ev.py scorecard`) is how a run is read.
