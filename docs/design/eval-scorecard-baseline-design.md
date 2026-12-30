@@ -350,7 +350,7 @@ Commit everything from Steps 1 to 6 in one commit on `main`, with the message pr
    curl -s http://10.75.100.50:8000/v1/models
    ```
 
-   Joseph must list `gemma-4-26b-a4b-it-abliterated-i1`. The Mac must list exactly one model, expected to be `mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq`; if the name differs, use the name the Mac reports in every Mac command below and tell the owner. If either server does not answer, tell the owner and stop. Do not load, unload or switch models on either server.
+   Joseph must list `gemma-4-26b-a4b-it-abliterated-i1`. The Mac must list exactly one model, expected to be `mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq`; if the name differs, use the name the Mac reports in every Mac command below and tell the owner. If either server does not answer, tell the owner and stop. Do not load, unload or switch models on either server **while a run is in flight**. Between work sessions the model may be unloaded to free memory: the run itself reloads it on its first request, which costs about 30–60 seconds against a 50-minute run. To unload, use `POST /api/v1/models/unload` with body `{"instance_id": "<model>"}` — the `/api/v0/models/unload` path does not exist on this LMStudio version.
 
 **7b. Check that the two servers write alike**
 
