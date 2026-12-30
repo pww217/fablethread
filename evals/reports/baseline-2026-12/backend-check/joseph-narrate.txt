@@ -1,5 +1,5 @@
-2026-12-30 01:20:36,455 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=6635 max_tokens=None
-2026-12-30 01:21:25,084 [INFO] chat: done in 48.6s prompt_tokens=5388 completion_tokens=10996
+2026-12-30 02:03:57,978 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=6699 max_tokens=None
+2026-12-30 02:04:00,712 [INFO] chat: done in 2.7s prompt_tokens=5447 completion_tokens=196
 === Turn 11 — narrate ===
 
 --- SYSTEM ---
@@ -281,7 +281,7 @@ No active campaign arc.
 **rules_outcome (BINDING)** — This turn had a mechanical outcome. Do not ignore, override, or undermine the resolved band and directive above. The band result is authoritative for what happens next.
 
 === PLAYER INPUT ===
-
+I draw the Smith and Wesson Model 10 and fire a warning shot into the brickwork above Aaron Shaw's head to force him to back off, then lunge through the gap to snatch the ledger from the muck before Spallanzani can reach it.
 === END PLAYER INPUT ===
 
 **NARRATION REQUIREMENT:** In your narration this turn, you MUST use the name "Thomas Owens" for the first new character you introduce. Do not invent names. Do not use generic Anglo names.
@@ -293,5 +293,9 @@ Show the character's active departure from the current scene (chase, retreat, di
 
 
 --- OUTPUT ---
+You draw the Smith and Wesson Model 10 with effortless precision, the steel cold against your palm. The shot cracks against the brickwork above Aaron Shaw, spraying red dust that rains down on his soot-stained face. He flinches back, his heavy frame stumbling into the shadows of the passage. You lunge through the opening, your fingers brushing the wet, cold muck to snatch the ledger just as Biagio Spallanzani's shadow looms over the spot.
 
+The heavy door of the alleyway slams shut behind you, cutting off the sterile hum of the morgue. You stumble into the biting chill of the night, the ledger tucked tight against your ribs. A man steps out from the mouth of a nearby tenement, blocking your path with a sudden, jarring movement.
+
+Thomas Owens stands there, his eyes wide and reflecting the dim streetlamp light. He wears a tattered wool coat and holds a heavy iron pipe, his knuckles white.
 

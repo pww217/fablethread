@@ -162,7 +162,7 @@ def build_prompt_context(
         return {
             "pc": pc,
             "location": prev_snap.get("location") or {},
-            "user_input": "",
+            "user_input": turn_ev.get("input", ""),
             "meta": {"turn": turn_no},
             "npc_roster": npc_roster,
             "inventory": prev_snap.get("inventory") or [],
@@ -209,7 +209,7 @@ def build_prompt_context(
             "prior_history": list((meta.get("prior_history") or [])[:-1]),
             "recent_turns": [],
             "rules_outcome": _build_rules_outcome(turn_ev),
-            "user_input": "",
+            "user_input": turn_ev.get("input", ""),
             "pending_beat": prev_meta.get("pending_gm_beat"),
             "pacing_context": turn_ev.get("pacing_context") or {},
             "turn_no": turn_no,

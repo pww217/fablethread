@@ -1,6 +1,6 @@
 ---
 title: "Prompt-Eval Re-Render Drops Player Input (User_Input Hardcoded Empty)"
-status: validated
+status: done
 urgency: 3
 size: medium
 created: 2026-12-30
@@ -13,6 +13,19 @@ pr:
   url:
   branch:
 ---
+
+## Resolution (2026-12-30)
+
+Fixed in the I-49 no-reasoning commit: `build_prompt_context` now sets
+`user_input: turn_ev.get("input", "")` in both the ruling and narrate branches.
+Verified: the re-rendered 7b narrate prompt contains the turn-11 revolver input
+(`evals/reports/baseline-2026-12/backend-check/joseph-narrate.txt`). Test:
+`tests/test_prompt_context_user_input.py` pins both branches.
+
+Decision on `recent_turns`: left as `[]`. Building it from preceding events is a
+larger change; the re-render path is an approximation by design (the same
+approximate prompt goes to both servers, so comparisons stay valid). Documented
+as caveat 2 in the 7b VERDICT.md.
 
 ## Description
 

@@ -659,6 +659,9 @@ def _llm_session(
                     temperature=config.narrate_temperature,
                     timeout=float(config.request_timeout_s),
                     num_ctx=config.num_ctx,
+                    enable_thinking=False,
+                    reasoning_effort="none",
+                    thinking_budget=0,
                 ),
             )
             player_input = response.content.strip()

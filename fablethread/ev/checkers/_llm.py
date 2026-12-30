@@ -48,6 +48,9 @@ def _call_llm_checker(
                     temperature=0.3,
                     timeout=float(config.request_timeout_s),
                     num_ctx=config.num_ctx,
+                    enable_thinking=False,
+                    reasoning_effort="none",
+                    thinking_budget=0,
                 ),
             )
         finally:
@@ -67,6 +70,9 @@ def _call_llm_checker(
                         temperature=0.1,
                         timeout=float(config.request_timeout_s),
                         num_ctx=config.num_ctx,
+                        enable_thinking=False,
+                        reasoning_effort="none",
+                        thinking_budget=0,
                     ),
                 )
                 retry_raw = retry_response.content

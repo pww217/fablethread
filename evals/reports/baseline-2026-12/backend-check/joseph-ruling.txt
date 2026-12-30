@@ -1,5 +1,5 @@
-2026-12-30 01:23:07,460 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=2883 max_tokens=None
-2026-12-30 01:23:08,612 [INFO] chat: done in 1.2s prompt_tokens=2310 completion_tokens=54
+2026-12-30 02:04:11,770 [INFO] chat: model=gemma-4-26b-a4b-it-abliterated-i1 messages=2 est_tokens=2947 max_tokens=None
+2026-12-30 02:04:13,332 [INFO] chat: done in 1.6s prompt_tokens=2369 completion_tokens=131
 === Turn 11 — ruling ===
 
 --- SYSTEM ---
@@ -152,7 +152,7 @@ No beat candidates prepared.
 
 
 === PLAYER INPUT ===
-
+I draw the Smith and Wesson Model 10 and fire a warning shot into the brickwork above Aaron Shaw's head to force him to back off, then lunge through the gap to snatch the ledger from the muck before Spallanzani can reach it.
 === END PLAYER INPUT ===
 
 
@@ -160,10 +160,18 @@ No beat candidates prepared.
 --- OUTPUT ---
 ```json
 {
-  "intent": "The player has not provided an input.",
+  "intent": "Christopher draws his revolver to intimidate Aaron Shaw and lunges to retrieve the ledger before Spallanzani.",
+  "intent_verb": "use",
+  "target": "the ledger",
   "impossible": false,
-  "reason": "No action provided",
-  "scene_motion": "hold"
+  "reason": "Hard; Spallanzani is closing in",
+  "scene_motion": "advance",
+  "check": {
+    "required": true,
+    "skill": "dexterity",
+    "difficulty": "hard"
+  },
+  "selected_beat": 0
 }
 ```
 

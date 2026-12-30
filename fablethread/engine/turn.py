@@ -1037,6 +1037,9 @@ async def warmup(config: EngineConfig) -> None:
             temperature=0.0,
             timeout=30.0,
             num_ctx=config.num_ctx,
+            enable_thinking=False,
+            reasoning_effort="none",
+            thinking_budget=0,
         )
     except Exception:
         _log.warning("Warmup LLM call failed — continuing without warmup cache")

@@ -222,6 +222,9 @@ def cmd_prompt_eval_seed(
             temperature=temp,
             timeout=180.0,
             num_ctx=config.num_ctx,
+            enable_thinking=False,
+            reasoning_effort="none",
+            thinking_budget=0,
         ))
         output = llm_result.content
     except Exception as exc:
@@ -338,6 +341,9 @@ def cmd_prompt_eval_narrate_seed(
             temperature=temp,
             timeout=180.0,
             num_ctx=config.num_ctx,
+            enable_thinking=False,
+            reasoning_effort="none",
+            thinking_budget=0,
         ))
         output = llm_result.content
     except Exception as exc:
@@ -431,6 +437,9 @@ def cmd_prompt_eval_call(
             temperature=temp,
             timeout=180.0,
             num_ctx=config.num_ctx,
+            enable_thinking=False,
+            reasoning_effort="none",
+            thinking_budget=0,
         ))
         output = llm_result.content
     except Exception as exc:
