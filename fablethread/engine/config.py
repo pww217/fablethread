@@ -312,6 +312,12 @@ def _find_json(text: str) -> dict[str, Any] | None:
         r'"\1": \2',
         fixed,
     )
+    # Fix misplaced/missing key closing quote before a quoted value:
+    # "id: "value" / "id : "value" -> "id": "value"
+    # (observed 2026-12-30 on prepare_seed from gemma-4-26b-a4b-it-abliterated-i1,
+    # 2 of 2 attempts; the lookahead keeps this off valid JSON, where a closing
+    # quote is followed by , } ] or whitespace, never a word character)
+    fixed = re.sub(r'"(\w+)\s*:\s+"(?=\w)', r'"\1": "', fixed)
     # Fix unquoted keys followed by colon + quoted value: key: "val" -> "key": "val"
     fixed = re.sub(r'(?<=\n)\s*([a-z_][a-z0-9_]*):\s+"', r'"\1": "', fixed, flags=re.MULTILINE)
     # Fix unquoted values: "key": value -> "key": "value"
