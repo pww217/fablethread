@@ -1,5 +1,3 @@
-2026-12-30 02:04:46,661 [INFO] chat: model=leonsarmiento--Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx messages=2 est_tokens=2947 max_tokens=None
-2026-12-30 02:04:58,537 [INFO] chat: done in 11.9s prompt_tokens=2369 completion_tokens=121
 === Turn 11 — ruling ===
 
 --- SYSTEM ---
@@ -158,12 +156,13 @@ I draw the Smith and Wesson Model 10 and fire a warning shot into the brickwork 
 
 
 --- OUTPUT ---
+```json
 {
-  "intent": "Christopher draws his revolver and fires a warning shot before lunging to snatch the ledger.",
-  "intent_verb": "use",
+  "intent": "Christopher fires a warning shot and lunges to snatch the ledger before Spallanzani can reach it.",
+  "intent_verb": "steal",
   "target": "the ledger",
   "impossible": false,
-  "reason": "Hard; high tension and physical movement",
+  "reason": "Hard; high stakes, Spallanzani is close",
   "scene_motion": "advance",
   "check": {
     "required": true,
@@ -172,4 +171,5 @@ I draw the Smith and Wesson Model 10 and fire a warning shot into the brickwork 
   },
   "selected_beat": 0
 }
+```
 

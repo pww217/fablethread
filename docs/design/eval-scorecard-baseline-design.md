@@ -396,13 +396,13 @@ Each pairing uses one command line for its baseline runs and the same line with 
 Mac, noir-1930s (persona `driven`):
 
 ```
-.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack noir-1930s --persona driven --host http://10.75.100.50:8000/v1 --model leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx --group-suffix -mlx --auto-report
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack noir-1930s --persona driven --host http://10.75.100.50:8000/v1 --model mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq --group-suffix -mlx --auto-report
 ```
 
 Mac, space-western (persona `speedrunner`):
 
 ```
-.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack space-western --persona speedrunner --host http://10.75.100.50:8000/v1 --model leonsarmiento/Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx --group-suffix -mlx --auto-report
+.venv/bin/python scripts/debug/ev.py play --llm --turns 30 --pack space-western --persona speedrunner --host http://10.75.100.50:8000/v1 --model mlx-community/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq --group-suffix -mlx --auto-report
 ```
 
 Joseph, zombie-survival (persona `cautious`):

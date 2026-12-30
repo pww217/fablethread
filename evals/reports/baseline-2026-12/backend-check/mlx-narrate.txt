@@ -1,5 +1,3 @@
-2026-12-30 02:04:17,750 [INFO] chat: model=leonsarmiento--Huihui-gemma-4-26B-A4B-it-6bit-XL-mlx messages=2 est_tokens=6699 max_tokens=None
-2026-12-30 02:04:33,009 [INFO] chat: done in 15.3s prompt_tokens=5447 completion_tokens=175
 === Turn 11 — narrate ===
 
 --- SYSTEM ---
@@ -293,5 +291,7 @@ Show the character's active departure from the current scene (chase, retreat, di
 
 
 --- OUTPUT ---
-You draw the Smith and Wesson Model 10 with a fluid, practiced motion, sending a single round screaming into the brickwork just above Aaron Shaw's head. The crack of the shot echoes through the narrow passage, forcing the heavy-set laborer to flinch back, and you lunge through the opening with surgical precision. Your fingers brush the damp paper of the ledger, snatching it from the muck a split second before Biagio Spallanzani’s heavy hand can close around it. You burst out of the morgue's heavy doors and into the sudden, biting chill of the street, your lungs burning as you put distance between yourself and the approaching enforcers. The heavy iron gates of the morgue slam shut behind you, and you find yourself stumbling onto the rain-slicked cobblestones of the main thoroughfare.
+You draw the Smith and Wesson Model 10 with a fluid, practiced motion, the heavy steel clearing your hip before the hammer even clicks. The shot rings out with surgical precision, a crack that echoes through the basement and sends a spray of red brick dust raining down onto Aaron Shaw's soot-stained shoulders. As the laborer flinches from the sudden thunder, you lunge through the narrow gap with effortless grace, your fingers closing around the leather-bound ledger just as Biagio Spallanzani’s massive shadow sweeps over the floor. You roll through the damp muck, clutching the prize to your chest, and scramble toward the service stairs just as the heavy, silent presence of the enforcer closes the distance.
+
+The cold air of the basement gives way to the damp, salt-crusted wind of the alleyway outside. You stumble out from the morgue's heavy iron doors, lungs burning, and find yourself staring into the eyes of Thomas Owens, who stands waiting in the shadows of the brickwork.
 
