@@ -1,6 +1,6 @@
 ---
 title: "Base_Url Normalization: Inverted Trailing-Slash Check Produces Malformed /V1 Urls"
-status: new
+status: done
 urgency: 3
 size: medium
 created: 2026-12-28

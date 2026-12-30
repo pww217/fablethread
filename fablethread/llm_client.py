@@ -507,6 +507,18 @@ async def _chat_stream_with_fallback(
                 raise
 
 
+def _normalize_base_url(base_url: str) -> str:
+    """Canonicalize an OpenAI-compatible base URL to end in exactly one ``/v1``.
+
+    B-56: the previous inline check was inverted, so a trailing-slash URL
+    skipped the rstrip and got ``//v1`` appended.
+    """
+    base_url = base_url.rstrip("/")
+    if not base_url.endswith("/v1"):
+        base_url = f"{base_url}/v1"
+    return base_url
+
+
 def _get_client(base_url: str, api_key: str = "local") -> AsyncOpenAI:
     global _client
     if _client is None:
@@ -515,10 +527,7 @@ def _get_client(base_url: str, api_key: str = "local") -> AsyncOpenAI:
     if cache_key not in _client:
         # OpenAI SDK appends /chat/completions to base_url, so we need /v1 prefix
         # for OpenAI-compatible endpoints (LMStudio, OMLX, etc.)
-        if not base_url.endswith("/"):
-            base_url = base_url.rstrip("/")
-        if not base_url.endswith("/v1"):
-            base_url = base_url + "/v1"
+        base_url = _normalize_base_url(base_url)
         http_client = _make_httpx(read_timeout=None)
         _client[cache_key] = AsyncOpenAI(
             base_url=base_url, api_key=api_key, http_client=http_client
