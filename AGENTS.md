@@ -52,6 +52,11 @@ Fix any repomap or doc inaccuracies you find, in the same commit.
 
 ## Gotchas
 
+- **New eval runs need owner permission.** Before launching any new game run or scoring
+  batch against the inference endpoints (Joseph `10.75.100.51:1234`, Mac `10.75.100.50:8000`),
+  get the owner's explicit go-ahead in the session and confirm the endpoint is not already
+  serving another job. Preparing staged artifacts (run lists, batch scripts, ticket entries)
+  is fine; launching is not. (Owner, 2027-01-01, after an unrequested re-score batch.)
 - Server route handlers use untyped FastAPI decorators; mypy overrides disable `untyped-decorator`, `no-untyped-def`, `no-untyped-call`, `attr-defined`, and `no-any-return` for `fablethread.server`.
 - `ev.py`: always `.venv/bin/python scripts/debug/ev.py <cmd>`; for `play --llm --turns N`, set the bash timeout to at least `N × 60000` ms. Pack validation: `.venv/bin/python scripts/validate_packs.py`.
 - Stumped by a bug? Form one hypothesis, write a minimal `/tmp/` script to test it in isolation, confirm or refute, then act. Do not go in circles.

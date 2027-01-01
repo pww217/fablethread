@@ -260,7 +260,46 @@ golden-piracy T2, allied-ww2 T18, noir T7), 1 C-3 relief (zombie T19-20 window),
 pushback (zombie T1-5 window, proxy victim). C-5 dropped from the sheet because of the
 quote gap above.
 
-### 2027-01-01 — Part 3 sheet answered: judge overturned on 6 of 8 C-2 items
+### 2027-01-01 — C-2-strict v2 implemented; re-score of all 35 runs launched
+
+- Commit `fa907547`: `Q_WORLD_TRACE` replaced with the owner's novelty rule (trace =
+  world element NOT in direct response to the player's act; affective reactions, player
+  restatements/dialogue, mental-state claims, scene presence excluded); the judge now
+  receives the player's action alongside the aftermath narration for contrast.
+  `Q_CONSISTENCY` now requires the deciding narration quote for yes and no alike, so C-5
+  contradictions become auditable (the empty quotes in preserved scorecards were the judge
+  never being asked). Writer stamps the criterion version (`v2-novelty`) so v1 and v2
+  numbers can never be silently mixed; design doc records the change and provenance.
+  `make check` green.
+- Re-score launched 20:16 UTC: 35 complete runs (19 Joseph / 16 Mac, lists from Python
+  discovery in `/tmp/opencode/e22-runs-<side>.txt`), one strictly serial batch per server
+  (`/tmp/opencode/e22-rescore.sh <side>`, logs `/tmp/opencode/e22-rescore-<side>.log`).
+  Smoke test on `0219_zombie-survival_30t` passed with the v2 stamp. **Process note:** the
+  first launch (20:05) was a no-op — the discovery step read `run-meta.yaml` at group level
+  instead of run level and found zero runs; no data was touched, lists regenerated and
+  relaunched.
+- On batch completion: build the v2 group reports as NEW files (preserved v1 `SCORECARD.md`
+  stay), compute the v2 world-on vs world-off earn-test comparison and the v2 C-2
+  distribution, and set the † bars from those distributions instead of placeholders.
+
+### 2027-01-01 — Re-score rescinded by owner; partial writes rolled back; staged, not run
+
+- The owner cancelled both re-score batches mid-flight: they had not authorized them.
+  Reading the owner's "sounds like a lot of manual work" message as a go-ahead was wrong,
+  and launching inference against shared endpoints without asking was the error. The rule
+  is now in the repo AGENTS.md (Gotchas): new eval runs / scoring batches need the owner's
+  go-ahead plus an endpoint-free check before launching; staging is fine, launching is not.
+- Cleanup: no orphan processes (checked with pgrep). The 16 run-directory `scorecard.md`
+  files the batches had overwritten with v2 content were restored byte-for-byte from the
+  preserved v1 copies (`evals/reports/baseline-2026-12/`,
+  `evals/reports/head-to-head-2027-01/`); zero `v2-novelty` stamps remain under
+  `evals/runs/`; `evals/runs/latest` points at a restored dir. Server residue: Joseph's
+  gemma may sit loaded until its idle TTL; the Mac has no unload endpoint (admin key
+  expired) — left to TTL as well.
+- Staged for the next set of runs, **not run**: run lists `/tmp/opencode/e22-runs-joseph.txt`
+  (19) and `/tmp/opencode/e22-runs-mac.txt` (16), batch script
+  `/tmp/opencode/e22-rescore.sh <side>`, smoke-tested scorer (`fa907547`). Nothing launches
+  without the owner's go-ahead and an endpoint-free check.
 
 Owner answered the 10-question sheet. The eight C-2 items (judge had counted all eight
 `traced=True`):
