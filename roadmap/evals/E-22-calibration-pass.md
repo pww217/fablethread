@@ -139,6 +139,77 @@ entries: what was observed, what changed, what the next step targets.)
   no-World groups (`2027-01-01_4f6125ee_4f6125ee-no-world`,
   `2027-01-01_4f6125ee_4f6125ee-mlx-no-world`) and the five ablation runs.
 
+### 2027-01-01 — Part 2 complete: noise bands, cross-cycle shifts, World-step cost
+
+Analysis script: `/tmp/opencode/e22_part2.py` (parses both preserved group scorecards +
+`events.jsonl` of every complete run; filters to `actual_turns: 30`). Results:
+
+**1. Within-cycle same-cell spread** (same server + genre + persona, world-on pairs,
+|Δ| per criterion; max / median):
+
+| Criterion | I-49 (5 cells) | E-21 (10 cells) | Judge? |
+|---|---|---|---|
+| C-2 | 10.0 / 7.7 | 12.3 / 7.1 | yes |
+| C-3 relief | 50.0 / 25.0 | 33.3 / 26.7 | mixed |
+| C-3 pushback | 50.0 / 0.0 | 8.3 / 0.0 | mixed |
+| C-4 | 33.3 / 11.1 | 34.6 / 17.8 | no |
+| C-5 | 5.0 / 0.0 | 4.0 / 1.0 | yes |
+| C-7 storms | 2.0 / 0.0 | 2.0 / 1.0 | no |
+| C-7 calms | 1.0 / 1.0 | 3.0 / 1.0 | no |
+| C-8 | 33.3 / 5.4 | **70.0 / 42.9** | no |
+
+The headline: **C-8 is deterministic (thread lifecycle, no judge) and its same-cell
+spread reaches 70 pp in E-21** — e.g. Joseph allied-ww2 runs 1152 (0.0%) vs 1157 (70.0%),
+minutes apart on one server. C-3 relief's within-cell spread reaches 50 pp (I-49 zombie:
+100% vs 50%). These are game-state variance, not measurement noise.
+
+**2. Decision rule (conservative: a delta must exceed the observed within-cell max to
+count as real).** Bands: C-2 ±13 pp · C-3 relief ±50 pp · C-3 pushback ±50 pp · C-4 ±35 pp
+· C-5 ±5 · C-7 storms ±2 · C-7 calms ±3 · C-8 ±70 pp. Judge criteria (C-2, C-5, half of
+C-3) carry re-scoring drift on top (3/285 and 11/225 cells moved, confined to C-2/C-5) —
+already inside these bands.
+
+Applied to the I-49 ablation (world-off minus world-on): **no delta survives.** C-3
+relief −54.2 (allied-ww2) barely exceeds the 50 pp band and −42.5 (golden-piracy) does
+not; every C-8 delta (−100.0, −59.8, +36.7, +11.1, −11.3) sits inside the 70 pp band;
+every C-2 delta (±7.3) sits inside the 13 pp band. The World step's measurable effect is
+**at most suggestive on relief in two genres and unproven everywhere else** — the ablation
+at n=1 per genre cannot carry a 50–70 pp-noise criterion.
+
+**3. Cross-cycle Joseph shifts** (same server+genre, I-49 → E-21; code differs between
+cycles — I-49 spanned six SHAs, E-21 one — so these are code-confounded and are *not*
+attributable to either server):
+
+- Deterministic, non-overlapping: zombie C-8 33.4 → 0.0 (−33.4); golden-piracy C-4
+  100 → 80.5 and C-8 100 → 21.4 (−78.5); allied-ww2 C-4 80.3 → 100 (+19.7).
+- Judge, non-overlapping: zombie C-5 1 → 4; allied-ww2 C-5 5.5 → 3 — both inside known
+  C-5 judge drift.
+- Reading: deterministic criteria move tens of pp across cycles on identical hardware and
+  model. Any comparison spanning cycles (baseline vs future) must re-state bands; the
+  E-21 cross-server table is unaffected (single SHA, same code both servers).
+
+**4. E-21 REPORT.md's quoted spread example is wrong.** It cites "zombie-survival C-2:
+100% vs 50%"; the preserved scorecards have zombie C-2 at 94.1/90.0 (I-49) and 93.8/84.6
+(E-21). The 100-vs-50 pair it resembles is **zombie-survival C-3 relief** (I-49: 100% vs
+50%). Candidate for a one-line correction note in REPORT.md (follow-up, not done here).
+
+**5. World-step cost** (complete world-on runs; per-turn means from `events.jsonl`
+`extraction.world` vs `narrate` + `extract`):
+
+| Server | Runs | Turns | World ms/turn | World tok/turn | World share of ms | of tokens |
+|---|---|---|---|---|---|---|
+| Joseph | 16 | 480 | 1,566 | 2,211 | 9.1% | 12.1% |
+| Mac | 14 | 420 | 2,326 | 2,229 | 13.1% | 12.1% |
+
+Per 30-turn run: ~66.6k tokens and ~47–70 s. Earn-test framing: the World step pays ~12%
+of every turn's token cost and, per §2 above, has no measured effect on the criterion it
+was built for (C-2) and at most a suggestive one on relief. Whether that is the mechanic's
+failure or the instrument's blindness is Part 1's question.
+
+### 2027-01-01 — Part 1 started: C-2 audit of the no-World runs
+
+(In progress — quote classifications recorded below as they are made.)
+
 ## Fixes Applied
 
 (none yet)
