@@ -84,6 +84,15 @@ Judgments about narration text are made by a language model call ("the judge"). 
 - **Measure:** for each dramatic action at turn N, the judge reads the narration of turns N+1 to N+2 and answers: "Does anyone or anything other than the player's character act because of what the player did?" Examples of yes: police arrive, a witness reacts, an NPC changes what they were doing because of the act. Examples of no: the act is only mentioned again, or nothing refers to it.
 - **Report:** number of dramatic actions, number with a trace, the rate, the average number of turns until the first trace, and the judge's quote for each.
 - **Why not the PRD version:** the PRD counts any state change caused by the action. The warning shot already changes state (one revolver round removed), so that version passes the run that motivated the criterion.
+- **Update 2027-01-01 (E-22, criterion v2-novelty):** the measure above was audited and
+  found too lenient — it credited NPC affective reactions to the player (the carousel
+  F-16 named), player-action restatements and mental-state claims as world traces; the
+  owner overturned 6 of 8 borderline cases on the calibration sheet. The judge question is
+  now the owner's novelty rule: a trace requires a world element **not in direct response
+  to the player's act** (independent NPC act, environment act, or a new thread/fact
+  forming on its own); the judge also receives the player's action for contrast. See
+  `roadmap/evals/E-22-calibration-pass.md`. Scorecards written after this change are
+  stamped `criterion v2-novelty`; earlier preserved scorecards use the original measure.
 
 #### C-3 Relief and pushback
 

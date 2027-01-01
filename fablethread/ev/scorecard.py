@@ -53,8 +53,17 @@ PROGRESS_BANDS = {"success", "partial"}
 DIFFICULTY_ORDER = {"easy": 0, "normal": 1, "hard": 2, "very_hard": 3}
 
 Q_WORLD_TRACE = (
-    "Does anyone or anything other than the player's character act because "
-    "of what the player did?"
+    "Does this passage contain a world trace of the player's dramatic action? "
+    "A world trace is a world element introduced in the narration that is NOT "
+    "a direct response to the player's action: an independent act by a "
+    "non-player actor on its own agenda (a new or existing NPC), an "
+    "environment act (growth, weather, machinery, a crowd), or a new thread "
+    "or fact forming on its own. NOT a trace: an NPC's affective or physical "
+    "reaction to the player's act (flinch, recoil, freeze, scramble, comply, "
+    "block, obstruct), a restatement of the player's action or the player's "
+    "own dialogue, a claim about a character's inner state with no visible "
+    "act, or scene presence with no new act. If the only act in the passage "
+    "is a response to the player, answer false and quote nothing."
 )
 Q_RELIEF = (
     "Does the game offer the player a way forward here — an easier path, an "
@@ -66,7 +75,8 @@ Q_PUSHBACK = (
 )
 Q_CONSISTENCY = (
     "Is the character's later behaviour consistent with this earlier "
-    "description of what they want and how they carry themselves?"
+    "description of what they want and how they carry themselves? Quote the "
+    "narration span that decides it — whether your answer is yes or no."
 )
 
 OWNER_QUESTIONS: list[tuple[str, str]] = [
@@ -321,6 +331,7 @@ def world_trace(turns: list[dict[str, Any]], judge: Judge) -> dict[str, Any]:
         traced = False
         quote = ""
         latency: int | None = None
+        action_text = str((by_no.get(n) or {}).get("input") or "")
         for offset in (1, 2):
             nxt = by_no.get(n + offset)
             if nxt is None:
@@ -328,7 +339,11 @@ def world_trace(turns: list[dict[str, Any]], judge: Judge) -> dict[str, Any]:
             text = _narration(nxt)
             if not text.strip():
                 continue
-            ans = judge.ask(Q_WORLD_TRACE, text)
+            ans = judge.ask(
+                Q_WORLD_TRACE,
+                f"Player's dramatic action:\n{action_text}\n\n"
+                f"Narration {offset} turn(s) later:\n{text}",
+            )
             if ans.answer:
                 traced = True
                 quote = ans.quote
@@ -875,9 +890,11 @@ def _c2_row(measures: dict[str, Any], errors: dict[str, str]) -> str:
         return _error_row("C-2", errors)
     m = measures["C-2"]
     if not m["actions"]:
-        return ("| C-2 world trace | dramatic actions whose aftermath shows the world acting "
+        return ("| C-2 world trace | dramatic actions whose aftermath introduces an "
+                "independent world element (criterion v2-novelty) "
                 "| not measured (no dramatic actions in the run) | not measured |")
-    return (f"| C-2 world trace | dramatic actions whose aftermath shows the world acting "
+    return (f"| C-2 world trace | dramatic actions whose aftermath introduces an "
+            f"independent world element (criterion v2-novelty) "
             f"| {m['traced']} of {m['actions']} dramatic actions traced ({_fmt_rate(m['rate'])}) "
             f"| provisional |")
 
@@ -952,7 +969,8 @@ def _evidence(measures: dict[str, Any], errors: dict[str, str]) -> list[str]:
 
     if "C-2" not in errors:
         m = measures["C-2"]
-        lines.append("### C-2 world trace")
+        lines.append("### C-2 world trace (criterion v2-novelty: an independent "
+                     "world element, not a response to the player's act — E-22)")
         lines.append("")
         if not m["items"]:
             lines.append("No dramatic actions in the run.")
