@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import sys
 import time
 from datetime import UTC, datetime
@@ -435,10 +436,16 @@ def _create_play_session(
     )
 
     latest_link = EV_SAVES_DIR / "latest"
-    if latest_link.is_symlink() or latest_link.exists():
-        latest_link.unlink()
     relative_target = str(Path(group_name) / run_name)
-    latest_link.symlink_to(relative_target)
+    # Atomic replace: two runs on different servers may create their session
+    # dirs at the same instant (the design allows two servers to run at once),
+    # and a check-then-symlink raced into FileExistsError on 2027-01-01
+    # (allied-ww2 run 2 crashed while the Mac queue started noir-1930s).
+    # rename(2) behind os.replace is atomic, so concurrent creators can never
+    # crash each other; last writer wins, which is the intended semantics.
+    tmp_link = latest_link.with_name(f".latest.tmp.{os.getpid()}")
+    tmp_link.symlink_to(relative_target)
+    os.replace(tmp_link, latest_link)
 
     return session_dir
 
