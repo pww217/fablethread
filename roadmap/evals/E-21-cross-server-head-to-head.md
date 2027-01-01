@@ -120,6 +120,8 @@ deployments.
   the Mac numbers should be read.
 - **Joseph is the long pole** — ~4.5–5.5 h for its 10 runs (allied-ww2 alone ~47 min/run,
   prefill-bound); the Mac finishes in ~2–2.5 h. Wall clock approximates Joseph's queue.
+  *(Did not hold: Joseph's I-49 slowness was prefill-state, not a fixed stack property —
+  the rerun's Joseph queue took 0.69 h. See the Correction log.)*
 - **Run-to-run variance is real** — n=2 per genre per server distinguishes large differences only.
 
 ## Testing Items
@@ -218,46 +220,64 @@ same-server overlap, all 21 run directories recording the single SHA `20697ba9`,
 exactly two group directories. No commit was made between 11:18:43 (first run) and 13:20:03
 (last run).
 
-### Phase 2 observation — the two servers no longer serve the model identically
+### Phase 2 observation — serving-stack drift [RETRACTED 2027-01-01, see Correction log]
 
 While the queue ran, Joseph's allied-ww2 runs came in at 275,220 ms and 285,828 ms (under
 5 min) against the I-49 baseline's 2,947,196 ms (49 min) for the same pack, persona, model
-and code — nearly 10x faster. The cause is on the serving side, not the run side:
+and code — nearly 10x faster. This section originally attributed the change to Joseph's
+serving stack: a draft model for speculative decoding that the I-49 cycle "ran without" and
+that the Mac lacked. **That explanation is retracted.** The observation stands; what
+follows replaces the original analysis.
 
-| | I-49 (2026-12-30) | E-21 (2027-01-01) |
+| | I-49 (2026-12-30/31) | E-21 (2027-01-01) |
 |---|---|---|
-| Joseph narrate TTFT median | 20,170 ms | 469 ms |
-| Joseph narrate max TTFT | 37,179 ms | 772 ms |
-| Joseph narrate throughput | 10.5 tok/s | 120.1 tok/s |
+| Joseph narrate TTFT median | 20,170 ms (allied-ww2 run only; across-run median 10,718 ms, range 461–20,170) | 469 ms |
+| Joseph narrate decode, TTFT excluded | 159–168 tok/s (allied-ww2 outlier: 48.7) | 159–167 tok/s |
 | Joseph allied-ww2 wall time | 2,947,196 ms | 275,220 / 285,828 ms |
 
-Ruled out as causes: prompt size (allied-ww2 narrate `tokens_in` mean 5,206 vs 5,085 — the
-same), the server's engine config (`context_length 16384`, `eval_batch_size 2048`,
-`physical_batch_size 512`, `parallel 4`, `flash_attention auto` — unchanged), the model
-name, the pack, the persona and the game code.
+Why the draft-model explanation fails:
 
-Confirmed cause: **Joseph now serves gemma with a draft model for speculative decoding.**
-`POST /v1/chat/completions` against Joseph returns
-`draft_model: superbonyx/gemma-4-26B-A4B-it-qat-assistant-MTP-Q8_0.gguf/...`, and the
-instance listing shows that model among Joseph's available files. The I-49 cycle ran
-without it. The **Mac has no draft model** — its `/v1/chat/completions` response carries
-no `draft_model` field, and the `z-lab--gemma-4-26B-A4B-it-DFlash` drafter is listed as
-available but not attached to the gemma instance.
+1. **Speculative decoding speeds up decode, not prefill.** The I-49 slowness was TTFT
+   (8.5–20 s across I-49-era runs; the 20,170 ms figure is the allied-ww2 run alone). A
+   draft model cannot mechanically remove a 20-second prefill.
+2. **Decode did not change between cycles.** Joseph's narrate decode was ~159–168 tok/s in
+   nearly every I-49-era run — identical to E-21's 159–167. The allied-ww2 outlier (48.7)
+   was attributed to contention by this ticket's own 2026-12-31 analysis (zero errors, zero
+   retries in its log window).
+3. **The fast state already existed during I-49.** Zombie run A (2026-12-30) ran at 461 ms
+   TTFT and ~120 tok/s client-measured — E-21's numbers — with the same code and weights.
 
-Consequences, which the final report must state plainly:
+What actually varies is Joseph's prefill state: prefix-cache reuse depends on prompt
+similarity, and TTFT swung from 461 ms to 20,170 ms across I-49-era runs for that reason
+(this ticket's 2026-12-31 analysis reached the same conclusion). The I-49 baseline's Joseph
+wall times are not "stale stack" — they are that cycle's cache- and contention-affected
+prefill.
 
-1. The `alike` backend-check verdict was reached on 2026-12-30, when Joseph ran without
-   a draft model. Joseph's serving stack has changed since. The verdict's scope — "alike
-   in quality and behaviour" — was about quality, and quality is unaffected, but its
-   *performance* characterisation is now stale.
-2. The head-to-head compares **two different serving configurations of the same weights**,
-   not two equivalent deployments. That is a real and useful finding — it is exactly the
-   kind of drift a cross-server comparison exists to catch — but it means a throughput
-   difference between the two servers in this cycle cannot be attributed to the weights
-   alone.
-3. Joseph's prefill problem (the 20-second TTFT that made allied-ww2 take 49 minutes) is
-   **fixed on Joseph**, by draft-model speculation rather than by any engine change. The
-   Mac was never affected: its I-49 narrate TTFT median was already 64 ms.
+Two further corrections from the same verification:
+
+- **"The Mac has no draft model" was an invalid inference.** oMLX's `/v1/chat/completions`
+  response carries no `draft_model` field even with DFlash on (verified live against the
+  owner's screenshot-confirmed configuration). The Mac's DFlash bf16 drafter has been on
+  since 2026-12-30 (`baseline-2026-12/backend-check/VERDICT.md`, the I-49 records, and the
+  oMLX UI). Both servers speculated during this comparison; the drafters differ in
+  quantization (Joseph Q8_0, Mac bf16), not in kind.
+- **The claim that I-49 "ran without" Joseph's draft model is unsupported.** The I-49
+  records (2026-12-31) state Joseph ran with speculative decoding engaged throughout that
+  cycle. They mislabel the mechanism as MTP; it is an external draft model — Gemma 4 has no
+  built-in MTP head, Qwen4 does.
+
+Consequences, as corrected:
+
+1. The `alike` backend-check verdict's *performance* characterisation is not stale for the
+   reason originally given — Joseph was speculating then too. The verdict was always a
+   quality verdict on four prompts, and that scope is unaffected.
+2. The head-to-head compares two machines whose speculation setups are aligned in kind
+   (external draft model vs DFlash) but not in hardware or drafter quantization. A
+   throughput difference between the servers in this cycle is a hardware/stack difference,
+   attributable per the I-49 analysis (896 vs 546 GB/s, CUDA vs MLX MoE path).
+3. Joseph's allied-ww2 speed in this cycle is **not** a permanent fix — it is the fast end
+   of a prefill state that swung 461 ms–20 s across the I-49 era. Future cycles should
+   expect Joseph's per-run wall times to vary with cache and contention conditions.
 
 No engine, prompt or config change was made by this ticket to cause any of this.
 
@@ -401,17 +421,67 @@ Complete. The owner's remaining action is the rating of the runs for calibration
 the provisional measures, exactly as in the I-49 cycle — the same five-run-per-genre
 convention applies, and C-1 remains owner-only.
 
-Two items surfaced for the owner that this ticket cannot decide alone:
+Two items surfaced for the owner that this ticket cannot decide alone. *(Both amended
+2027-01-01 after the correction in the log below; the original wording is retracted.)*
 
-1. **Joseph's serving stack now uses a draft model** (speculative decoding) that the Mac
-   does not. If the intent is that the two servers remain comparable as deployments, the
-   Mac should be given the same treatment (the `z-lab--gemma-4-26B-A4B-it-DFlash` drafter
-   is already listed as available on the Mac). Until then, any future cross-server
-   throughput comparison measures two configurations, not two sets of weights.
-2. **The I-49 baseline's Joseph throughput figures are stale** — that cycle ran without the
-   draft model, so Joseph's wall times there are ~10× higher and its TTFT ~35× higher than
-   now. The baseline's *quality* figures are unaffected. Future work that compares against
-   `evals/reports/baseline-2026-12/` needs to know this.
+1. ~~Joseph's serving stack now uses a draft model that the Mac does not; the Mac should be
+   given the same treatment.~~ **Retracted:** the Mac already runs DFlash (bf16 drafter, on
+   since 2026-12-30); oMLX simply does not report it in API responses, so the original
+   "the Mac has no draft model" inference was invalid. Both servers speculated during the
+   comparison. No parity action is needed; the remaining deployment difference is hardware
+   and drafter quantization (Joseph Q8_0, Mac bf16).
+2. ~~The I-49 baseline's Joseph throughput figures are stale — that cycle ran without the
+   draft model.~~ **Retracted:** Joseph was speculating during I-49 too. Those figures are
+   not stale-stack; they are that cycle's prefill-state (cache/contention) conditions —
+   TTFT swung 461 ms–20 s across I-49-era runs. Future comparisons against
+   `evals/reports/baseline-2026-12/` should treat Joseph's per-run wall times there as
+   cache-state-dependent. The baseline's *quality* figures are unaffected either way.
+
+## Correction log
+
+### 2027-01-01 — serving-stack-drift finding retracted; speculation parity confirmed
+
+The owner corrected the record on two points and asked for validation, then for all docs to
+be updated. Validation, then corrections:
+
+**What was verified (live probes + run-data decomposition):**
+
+- Joseph's `POST /v1/chat/completions` returns
+  `draft_model: superbonyx/gemma-4-26B-A4B-it-qat-assistant-MTP-Q8_0.gguf/...` with
+  draft-token counts — classic **external draft-model** speculation via LM Studio. "MTP" is
+  only part of the drafter's filename. Joseph's drafter quantization: **Q8_0** (via
+  `/api/v0/models`). Gemma 4 has **no built-in MTP head** (Qwen4 does), so no gemma
+  deployment on this estate is MTP-based.
+- oMLX's `/v1/chat/completions` carries **no `draft_model` field even with DFlash on**
+  (probe against the screenshot-confirmed configuration). The Mac's DFlash bf16 drafter
+  (`z-lab/gemma-4-26B-A4B-it-DFlash`, quantize off) has been on since 2026-12-30: the
+  owner's oMLX UI screenshot, `baseline-2026-12/backend-check/VERDICT.md` (lines 11–12),
+  and the I-49 records (2026-12-30 entries) all agree. Therefore the original inference
+  "no `draft_model` field ⇒ the Mac has no draft model" was invalid.
+- **Decode decomposition** (narrate decode = `tokens_out / (total_ms − first_token_ms)`,
+  medians per run, from each run's `events.jsonl`): I-49-era Joseph runs — zombie A 162.2,
+  zombie B 168.1, golden-piracy 2 159.9, allied-ww2 48.7, 2027-01-01 early runs 162–165
+  tok/s; E-21 Joseph runs 159–167 tok/s. **Decode is identical across cycles.** Only TTFT
+  changed (I-49-era 461–20,170 ms, across-run median 10,718 ms; E-21 469 ms) — and draft
+  speculation mechanically cannot fix prefill. The E-21 report's I-49 column (20,170 ms /
+  10.5 tok/s) was the allied-ww2 run alone.
+- The I-49 cycle's own 2026-12-31 analysis (this ticket's history and I-49's log) had
+  already attributed the variability to prefix-cache reuse and contention, with zombie run A
+  (461 ms TTFT, ~120 tok/s) running at E-21 speed on 2026-12-30.
+
+**What was corrected:**
+
+- `evals/reports/head-to-head-2027-01/REPORT.md` — §1 (speed attributed to hardware/stack,
+  not a missing feature), §2 (drift finding retracted, corrected analysis substituted), §7
+  (items 1–4 re-grounded), header correction note.
+- This ticket — Known Risks (the ~5 h Joseph estimate annotated: it did not hold), the
+  Phase 2 drift observation (retracted and rewritten), Next items 1–2 (retracted).
+- `roadmap/improvements/I-49-eval-scorecard-baseline.md` — the 2026-12-31 hardware entry's
+  "Joseph via MTP" misnomer fixed to external draft model.
+
+**Unchanged:** all 20 runs' measurements, the quality comparison, `PERF.md`, `SCORECARD.md`,
+and the per-run scorecards. The retraction changes the *explanation* of the speed gap, not
+the measured gap itself.
 
 ## References
 
