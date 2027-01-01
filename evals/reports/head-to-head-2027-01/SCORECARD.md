@@ -1,45 +1,45 @@
 # Scorecard — group report
 
-Generated: 2027-01-01T11:14:27
+Generated: 2027-01-01T13:39:58
 
-- Baseline groups: evals/runs/2027-01-01_457383ee_457383ee-h2h-joseph, evals/runs/2027-01-01_0a2d149f_0a2d149f-h2h-joseph, evals/runs/2027-01-01_457383ee_457383ee-h2h-mac, evals/runs/2027-01-01_0a2d149f_0a2d149f-h2h-mac
+- Baseline groups: evals/runs/2027-01-01_20697ba9_20697ba9-h2h-joseph, evals/runs/2027-01-01_20697ba9_20697ba9-h2h-mac
 - Comparison groups: none
 
 ## Runs
 
 | Run | Genre | Persona | Server | Model | Turns | World step | C-2 | C-3 relief | C-3 pushback | C-4 | C-5 contradictions | C-7 storms | C-7 calms | C-8 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0839_noir-1930s_30t | noir-1930s | driven | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 90.9% | 40.0% | 100.0% | 87.5% | 3 | 4 | 0 | 42.9% |
-| 0901_noir-1930s_30t | noir-1930s | driven | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 95.7% | 20.0% | 100.0% | 70.0% | 2 | 5 | 0 | 57.1% |
-| 0905_space-western_30t | space-western | speedrunner | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 75.0% | 100.0% | 100.0% | 1 | 1 | 4 | 66.7% |
-| 0909_space-western_30t | space-western | speedrunner | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 86.7% | 100.0% | 50.0% | 91.7% | 2 | 3 | 1 | 54.5% |
-| 0913_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 90.5% | 100.0% | 100.0% | 60.0% | 2 | 3 | 1 | 33.3% |
-| 0916_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 75.0% | 100.0% | 100.0% | 0 | 4 | 3 | 60.0% |
-| 0921_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 94.7% | 66.7% | 100.0% | 100.0% | 2 | 3 | 3 | 0.0% |
-| 0925_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 95.2% | 75.0% | 100.0% | 100.0% | 2 | 3 | 1 | 0.0% |
-| 0929_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 96.3% | 40.0% | 100.0% | 83.3% | 6 | 5 | 0 | 30.0% |
-| 0935_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 92.9% | 100.0% | 100.0% | 81.8% | 3 | 2 | 0 | 55.6% |
-| 0839_noir-1930s_30t | noir-1930s | driven | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 100.0% | 100.0% | 75.0% | 5 | 1 | 1 | 0.0% |
-| 0901_noir-1930s_30t | noir-1930s | driven | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 100.0% | 100.0% | 66.7% | 5 | 0 | 0 | 25.0% |
-| 0915_space-western_30t | space-western | speedrunner | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 94.4% | 100.0% | not measured | 50.0% | 3 | 2 | 1 | 40.0% |
-| 0927_space-western_30t | space-western | speedrunner | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 100.0% | 100.0% | 58.3% | 1 | 1 | 3 | 42.9% |
-| 0939_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 100.0% | 100.0% | 75.0% | 1 | 1 | 2 | 0.0% |
-| 0950_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 66.7% | 66.7% | 22.2% | 1 | 0 | 5 | 100.0% |
-| 1002_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 100.0% | 100.0% | 100.0% | 0 | 1 | 2 | 50.0% |
-| 1013_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 95.0% | not measured | 100.0% | 83.3% | 1 | 0 | 1 | 20.0% |
-| 1025_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 96.2% | 100.0% | 100.0% | not measured | 1 | 3 | 0 | not measured |
-| 1038_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 96.4% | 0.0% | not measured | 100.0% | 1 | 1 | 0 | 100.0% |
+| 1118_noir-1930s_30t | noir-1930s | driven | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 95.0% | 66.7% | 100.0% | 100.0% | 4 | 3 | 0 | 66.7% |
+| 1122_noir-1930s_30t | noir-1930s | driven | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 75.0% | 100.0% | 100.0% | 4 | 2 | 1 | 0.0% |
+| 1126_space-western_30t | space-western | speedrunner | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 75.0% | not measured | 50.0% | 3 | 2 | 0 | 0.0% |
+| 1130_space-western_30t | space-western | speedrunner | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 92.9% | 66.7% | 100.0% | 84.6% | 4 | 1 | 1 | 45.5% |
+| 1134_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 93.8% | 100.0% | 100.0% | 100.0% | 4 | 2 | 2 | 0.0% |
+| 1138_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 76.9% | 66.7% | 100.0% | 100.0% | 4 | 3 | 2 | 0.0% |
+| 1143_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 33.3% | 100.0% | 77.8% | 3 | 2 | 3 | 42.9% |
+| 1147_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 100.0% | 60.0% | not measured | 83.3% | 5 | 3 | 1 | 0.0% |
+| 1152_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 96.7% | 50.0% | 0.0% | 100.0% | 3 | 4 | 0 | 0.0% |
+| 1157_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.51:1234/v1 | gemma-4-26b-a4b-it-abliterated-i1 | 30/30 | yes | 96.3% | 80.0% | not measured | 100.0% | 3 | 5 | 1 | 70.0% |
+| 1118_noir-1930s_30t | noir-1930s | driven | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 93.3% | 66.7% | 100.0% | 76.9% | 4 | 1 | 2 | 50.0% |
+| 1130_noir-1930s_30t | noir-1930s | driven | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 84.6% | 100.0% | not measured | 100.0% | 7 | 0 | 2 | 40.0% |
+| 1142_space-western_30t | space-western | speedrunner | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 100.0% | 66.7% | 100.0% | 83.3% | 0 | 0 | 2 | 80.0% |
+| 1153_space-western_30t | space-western | speedrunner | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 93.3% | 100.0% | 100.0% | 83.3% | 4 | 0 | 2 | 60.0% |
+| 1205_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 92.3% | 100.0% | 66.7% | 60.0% | 0 | 2 | 2 | 66.7% |
+| 1217_zombie-survival_30t | zombie-survival | cautious | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 80.0% | not measured | 75.0% | 77.8% | 0 | 0 | 5 | 42.9% |
+| 1228_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 92.9% | 100.0% | 100.0% | 75.0% | 1 | 2 | 3 | 33.3% |
+| 1240_golden-piracy_30t | golden-piracy | completionist | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 92.9% | 100.0% | 100.0% | 100.0% | 4 | 1 | 3 | 0.0% |
+| 1252_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 96.6% | 100.0% | 100.0% | 100.0% | 4 | 1 | 0 | 0.0% |
+| 1306_allied-ww2_30t | allied-ww2 | aggressive | http://10.75.100.50:8000/v1 | mlx-community--Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-4bit-msq | 30/30 | yes | 95.8% | 100.0% | 100.0% | 66.7% | 3 | 3 | 1 | 50.0% |
 
 ## Means per criterion per genre (baseline runs)
 
 | Genre | C-2 rate | C-3 relief | C-3 pushback | C-4 rate | C-5 contradictions | C-7 storms | C-7 calms | C-8 rate |
 |---|---|---|---|---|---|---|---|---|
-| allied-ww2 | 95.4% | 60.0% | 100.0% | 88.4% | 61.9% | 11 | 11 | 0 |
-| golden-piracy | 96.2% | 80.6% | 100.0% | 95.8% | 17.5% | 5 | 7 | 7 |
-| noir-1930s | 96.6% | 65.0% | 100.0% | 74.8% | 31.2% | 15 | 10 | 1 |
-| space-western | 95.3% | 93.8% | 83.3% | 75.0% | 51.0% | 7 | 7 | 9 |
-| zombie-survival | 97.6% | 85.4% | 91.7% | 64.3% | 48.3% | 4 | 8 | 11 |
+| allied-ww2 | 96.3% | 82.5% | 66.7% | 91.7% | 30.0% | 13 | 13 | 2 |
+| golden-piracy | 96.4% | 73.3% | 100.0% | 84.0% | 19.0% | 13 | 8 | 10 |
+| noir-1930s | 93.2% | 77.1% | 100.0% | 94.2% | 39.2% | 19 | 6 | 5 |
+| space-western | 96.5% | 77.1% | 100.0% | 75.3% | 46.4% | 11 | 3 | 5 |
+| zombie-survival | 85.7% | 88.9% | 85.4% | 84.4% | 27.4% | 8 | 7 | 11 |
 
 ## Incomplete runs
 
-- evals/runs/2027-01-01_0a2d149f_0a2d149f-h2h-mac/0913_space-western_30t: events.jsonl empty or missing
+- evals/runs/2027-01-01_20697ba9_20697ba9-h2h-mac/1304_allied-ww2_30t: events.jsonl empty or missing

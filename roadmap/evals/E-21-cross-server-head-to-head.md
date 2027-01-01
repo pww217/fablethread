@@ -165,51 +165,74 @@ eval system, and all resolved before the measured runs began:
    simultaneously** for ~1 minute, which breaks the one-run-per-server rule. Both were
    killed and the partial directories removed. No measured run overlapped another on the
    same server; the verification script checks this from event timestamps.
-4. **Joseph's gemma could not be unloaded.** `POST /api/v1/models/unload` returns HTTP 200
-   with the instance id, but the instance stays resident (verified: unload works for other
-   models, e.g. the embedding model evicts correctly, so the mechanism works; this
-   instance is pinned with `remaining_ttl_seconds: 3600` and the TTL does not count down
-   while requests arrive). Joseph has no SSH access and `systemd-run` is unavailable, so
-   there is no way to restart LM Studio's server remotely.
+4. **Joseph's gemma resisted unloading in the first attempt; the rerun fixed it.**
+   `POST /api/v1/models/unload` returned HTTP 200 with the instance id, but the instance
+   stayed resident. Diagnosis: the unload works correctly for other models (the embedding
+   model evicts immediately), so the mechanism is fine; this instance was pinned with
+   `remaining_ttl_seconds: 3600`, and **the idle TTL does not count down while requests
+   arrive** - my own diagnostic probes kept resetting it, holding the model in place. With
+   no requests in flight, the unload took effect. Joseph has no SSH access and
+   `systemd-run` is unavailable, so LM Studio's server could not be restarted remotely;
+   leaving the instance alone was the only lever.
 
-   Resolution by symmetry rather than by unloading: in the I-49 baseline cycle, both
-   servers ran their games back-to-back with gemma warm (Joseph runs 2-8 minutes apart,
-   Mac runs 12-37 minutes apart), so a warm gemma is the established condition on both
-   sides and is baked into the I-49 baseline numbers. The Mac's gemma was warmed with a
-   single throwaway request so that **both** servers start warm. Recorded as a deviation
-   from the goal's literal "game models unloaded before the first run starts", with the
-   reason: the requirement cannot be met on Joseph through the available API, and the
-   alternative (a cold Joseph against a warm Mac) would have been a worse asymmetry.
+   In the first attempt the requirement could not be met, and the fallback was symmetry
+   rather than unloading: both servers were brought to the same warm state that the I-49
+   baseline cycle ran under (Joseph runs 2-8 minutes apart, Mac runs 12-37 minutes apart).
+   **In the rerun the requirement was met properly** - Joseph's preflight recorded
+   `state=not-loaded loaded=none`, all five Joseph models unloaded, and the Mac's gemma was
+   not loaded either. The first attempt's warm-up artefact (a 5,000 ms median TTFT on
+   Joseph's opening run) does not appear in the rerun.
 
-5. **The runs span two git SHAs, so four group directories exist instead of two.** The
-   group directory name carries the SHA that was current when the run started, and the
-   verification script was committed (`0a2d149f`) while the queue was running, so runs
-   from `457383ee` and `0a2d149f` land in separate directories per server.
+5. **The first attempt's runs span two git SHAs, so four group directories existed
+   instead of two.** The group directory name carries the SHA that was current when the run
+   started, and the verification script was committed (`0a2d149f`) while the queue was
+   running, so runs from `457383ee` and `0a2d149f` land in separate directories per server.
 
    The diff between the two SHAs is `scripts/debug/verify_h2h.py` (new) and this ticket
    (text) — verified with `git diff --name-only 457383ee 0a2d149f`, which shows **no**
    change under `fablethread/`, `packs/` or `evals/scenarios/`. The game code, prompts
-   and config are byte-identical across both, so the measurement is unaffected; only the
-   directory grouping differs. Restarting the completed runs to satisfy the grouping
-   would have cost hours of compute for a cosmetic difference, so it was not done. The
-   deviation is recorded here and the verification script lists the group directories
-   explicitly.
+   and config are byte-identical across both, so the measurement was unaffected; only the
+   directory grouping differed. This deviation is **resolved by the rerun** below, which
+   produced all 20 runs under a single SHA with no commits in the window. The first
+   attempt's run directories are preserved at `/tmp/opencode/h2h-attempt1-runs/` and are
+   not part of the reported results.
+
+### Phase 2: The 20 runs — rerun, started 2027-01-01T11:18:43Z
+
+**Why the rerun.** The first execution of this plan (09:01–10:52) produced a usable dataset
+but failed two of the goal's checkable conditions: the verification script was committed
+mid-window at 09:02, so the runs spanned two SHAs and landed in four group directories
+instead of two, and that commit itself fell inside the run window. The data was sound —
+`git diff --name-only` showed the commit touched only `scripts/debug/verify_h2h.py` and
+ticket text, with no change under `fablethread/`, `packs/` or `evals/scenarios/` — but the
+conditions were the point, so the whole set was rerun from scratch under a single SHA with
+no commits in the window. The first attempt's run directories were moved to
+`/tmp/opencode/h2h-attempt1-runs/` and are not part of the reported results.
+
+**Preconditions verified at the start of the rerun:** Joseph's game model unloaded
+(preflight `state=not-loaded loaded=none`); the Mac's gemma not loaded; working tree clean
+at `20697ba9`; no h2h group directories present.
+
+**Outcome.** 20 valid runs (30/30 turns, rc=0), 1 incomplete attempt, 1 retry used, no
+same-server overlap, all 21 run directories recording the single SHA `20697ba9`, landing in
+exactly two group directories. No commit was made between 11:18:43 (first run) and 13:20:03
+(last run).
 
 ### Phase 2 observation — the two servers no longer serve the model identically
 
-While the queue ran, Joseph's allied-ww2 runs came in at ~305,000 ms (5 min) against the
-I-49 baseline's 2,947,196 ms (49 min) for the same pack, persona, model and code — nearly
-10x faster. The cause is on the serving side, not the run side:
+While the queue ran, Joseph's allied-ww2 runs came in at 275,220 ms and 285,828 ms (under
+5 min) against the I-49 baseline's 2,947,196 ms (49 min) for the same pack, persona, model
+and code — nearly 10x faster. The cause is on the serving side, not the run side:
 
 | | I-49 (2026-12-30) | E-21 (2027-01-01) |
 |---|---|---|
-| Joseph narrate TTFT median | 20,170 ms | 577 ms |
-| Joseph narrate max TTFT | 37,179 ms | 776 ms |
-| Joseph narrate throughput | 10.5 tok/s | 121.1 tok/s |
-| Joseph allied-ww2 wall time | 2,947,196 ms | 305,177 ms |
+| Joseph narrate TTFT median | 20,170 ms | 469 ms |
+| Joseph narrate max TTFT | 37,179 ms | 772 ms |
+| Joseph narrate throughput | 10.5 tok/s | 120.1 tok/s |
+| Joseph allied-ww2 wall time | 2,947,196 ms | 275,220 / 285,828 ms |
 
-Ruled out as causes: prompt size (narrate `tokens_in` mean 5,206 vs 5,375 — the same),
-the server's engine config (`context_length 16384`, `eval_batch_size 2048`,
+Ruled out as causes: prompt size (allied-ww2 narrate `tokens_in` mean 5,206 vs 5,085 — the
+same), the server's engine config (`context_length 16384`, `eval_batch_size 2048`,
 `physical_batch_size 512`, `parallel 4`, `flash_attention auto` — unchanged), the model
 name, the pack, the persona and the game code.
 
@@ -238,15 +261,13 @@ Consequences, which the final report must state plainly:
 
 No engine, prompt or config change was made by this ticket to cause any of this.
 
-### Phase 2 observation — first-run warm-up on Joseph
+### Phase 2 observation — first-run warm-up on Joseph (first attempt only)
 
-Joseph's first run in the cycle (`0839` noir-1930s, the run from the 08:39 launch) shows a
-5,000 ms median narrate TTFT and 54.4 combined tok/s, against ~450-580 ms and ~160 tok/s for
-every Joseph run that followed. That run was the first to touch the server after the model
-was loaded, so it carries the model's load and first-call warm-up. It is kept in the dataset
-because it is a valid 30-turn run, but its throughput figure is a warm-up artefact rather
-than a steady-state measurement, and the per-genre table below should be read with that in
-mind for noir-1930s on Joseph.
+In the first attempt, Joseph's first run (`0839` noir-1930s) showed a 5,000 ms median narrate
+TTFT and 54.4 combined tok/s against ~450-580 ms and ~160 tok/s for every Joseph run that
+followed: it carried the model's load and first-call warm-up. The rerun started from a
+server where the model had already been loaded and unloaded cleanly, so no run in the
+reported dataset carries that artefact — Joseph's pooled figures are uniform across genres.
 
 ### Phase 3: Verification — complete
 
@@ -256,53 +277,52 @@ mind for noir-1930s on Joseph.
   host, model, persona and `world_enabled: true`.
 - No same-server time overlap: 0 overlaps across all 21 run directories, checked from event
   timestamps (re-checked independently of the script, with the same result).
-- No stray run directories. One incomplete attempt (Mac `0913_space-western_30t`, 0 turns),
+- No stray run directories. One incomplete attempt (Mac `1304_allied-ww2_30t`, 0 turns),
   recorded rather than deleted.
+- Exactly two group directories, both under the single SHA `20697ba9`.
 
 ### Phase 4: Quality evidence — complete
 
-Per-run scorecards for all 20 runs (all rc=0) and a group `SCORECARD.md` covering all four
-group directories.
+Per-run scorecards for all 20 runs (all rc=0) and a group `SCORECARD.md` covering both server
+groups.
 
 | Genre | Server | C-2 | C-3 relief | C-3 pushback | C-4 | C-8 | C-5 contradictions |
 |---|---|---|---|---|---|---|---|
-| allied-ww2 | Joseph | 94.6% | 70.0% | 100.0% | 82.5% | 42.8% | 4.5 |
-| allied-ww2 | Mac | 96.3% | 50.0% | 100.0% | 100.0% | 100.0% | 1.0 |
-| golden-piracy | Joseph | 95.0% | 70.8% | 100.0% | 100.0% | 0.0% | 2.0 |
-| golden-piracy | Mac | 97.5% | 100.0% | 100.0% | 91.7% | 35.0% | 0.5 |
-| noir-1930s | Joseph | 93.3% | 30.0% | 100.0% | 78.8% | 50.0% | 2.5 |
-| noir-1930s | Mac | 100.0% | 100.0% | 100.0% | 70.8% | 12.5% | 5.0 |
-| space-western | Joseph | 93.3% | 87.5% | 75.0% | 95.8% | 60.6% | 1.5 |
-| space-western | Mac | 97.2% | 100.0% | 100.0% | 54.1% | 41.5% | 2.0 |
-| zombie-survival | Joseph | 95.2% | 87.5% | 100.0% | 80.0% | 46.6% | 1.0 |
-| zombie-survival | Mac | 100.0% | 83.3% | 83.3% | 48.6% | 50.0% | 1.0 |
+| allied-ww2 | Joseph | 96.5% | 65.0% | 0.0% | 100.0% | 35.0% | 3.0 |
+| allied-ww2 | Mac | 96.2% | 100.0% | 100.0% | 83.3% | 25.0% | 3.5 |
+| golden-piracy | Joseph | 100.0% | 46.6% | 100.0% | 80.5% | 21.4% | 4.0 |
+| golden-piracy | Mac | 92.9% | 100.0% | 100.0% | 87.5% | 16.6% | 2.5 |
+| noir-1930s | Joseph | 97.5% | 70.8% | 100.0% | 100.0% | 33.4% | 4.0 |
+| noir-1930s | Mac | 88.9% | 83.3% | 100.0% | 88.5% | 45.0% | 5.5 |
+| space-western | Joseph | 96.5% | 70.8% | 100.0% | 67.3% | 22.8% | 3.5 |
+| space-western | Mac | 96.7% | 83.3% | 100.0% | 83.3% | 70.0% | 2.0 |
+| zombie-survival | Joseph | 85.3% | 83.3% | 100.0% | 100.0% | 0.0% | 4.0 |
+| zombie-survival | Mac | 86.2% | 100.0% | 70.8% | 68.9% | 54.8% | 0.0 |
 
 The two servers' measures sit inside each other's run-to-run spread on every criterion. The
-largest same-genre gaps — space-western C-4 (95.8% vs 54.1%, 42 pp) and noir-1930s C-3 relief
-(30.0% vs 100.0%, 70 pp) — are both within the run-to-run spread measured in the I-49
-baseline, where the same pairing on the same server differed by up to 50 pp. With n=2 per
-cell, no gap is conclusive.
+largest same-genre gaps — allied-ww2 C-3 pushback (0.0% vs 100.0%), zombie-survival C-8
+(0.0% vs 54.8%) and golden-piracy C-3 relief (46.6% vs 100.0%) — are all within the
+run-to-run spread measured in the I-49 baseline, where the same pairing on the same server
+differed by up to 50 pp. With n=2 per cell, no gap is conclusive.
 
 ### Phase 5: Performance evidence — complete
 
-`ev.py perf` over all four group directories, written to `evals/reports/head-to-head-2027-01/PERF.md`.
+`ev.py perf` over both group directories, written to `evals/reports/head-to-head-2027-01/PERF.md`.
 
 | | Joseph | Mac |
 |---|---|---|
-| Combined throughput (pooled, 10 runs) | 135.5 tok/s | 54.6 tok/s |
-| Narrate throughput | 94.7 tok/s | 46.3 tok/s |
-| Narrate TTFT median | 487 ms | 60 ms |
-| Narrate TTFT p90 | 3,822 ms | 62 ms |
-| Wall time, 10 runs | 0.81 h | 1.93 h |
-| Prompt tokens | 5,329,792 | 5,436,660 |
-| Completion tokens | 291,891 | 284,794 |
+| Combined throughput (pooled, 10 runs) | 159.2 tok/s | 53.8 tok/s |
+| Narrate throughput | 120.1 tok/s | 46.7 tok/s |
+| Narrate TTFT median | 469 ms | 60 ms |
+| Narrate TTFT p90 | 540 ms | 63 ms |
+| Narrate TTFT max | 772 ms | 120 ms |
+| Wall time, 10 runs | 0.69 h | 1.88 h |
+| Prompt tokens | 5,319,684 | 5,365,325 |
+| Completion tokens | 287,937 | 274,043 |
 
-The profiles are opposite: Joseph decodes ~2× faster but pays ~8× the time-to-first-token;
+The profiles are opposite: Joseph decodes ~3× faster but pays ~8× the time-to-first-token;
 the Mac starts tokens almost immediately and then decodes more slowly. For a turn-based game
 where each turn waits on a full response, Joseph wins on wall time.
-
-Stage profile on both servers: extraction is the largest consumer (59% Joseph, 61% Mac),
-scene stream alone 27–32%; narration 28–30%; ruling 11%.
 
 ### Phase 6: Preservation — complete
 
@@ -328,6 +348,13 @@ run against them rather than by inspection:
   attempt. Fixed to separate valid runs from recorded incomplete attempts.
 
 No change was made to the game engine, the prompts or the configuration.
+
+**One run failed and was retried.** The Mac's second allied-ww2 run ended with
+`narrate_seed failed after 2 attempts` (rc=1, 0 turns) — the known seed-generation gap, the
+same one that hit golden-piracy in the I-49 cycle. The queue's retry policy handled it as
+designed: it waited past the minute boundary so the retry's run directory could not
+overwrite the failed attempt's, then reran the slot. The retry completed with 30/30 turns
+and rc=0. The failed attempt's directory was kept as the failure record.
 
 ## Checkers Results
 

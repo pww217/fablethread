@@ -10,106 +10,106 @@ All timings come from the `events.jsonl` files the engine already writes; `total
 |---|---|---|---|
 | allied-ww2 | runs | 2 | 2 |
 | allied-ww2 | turns | 60 | 60 |
-| allied-ww2 | wall per run | 304.1s | 744.3s |
-| allied-ww2 | LLM per run | 207.8s | 553.4s |
-| allied-ww2 | combined tok/s | 159.6 | 55.3 |
-| allied-ww2 | narrate tok/s | 123.6 | 48.7 |
-| allied-ww2 | ruling tok/s | 165.6 | 56.3 |
-| allied-ww2 | extract tok/s | 178.4 | 58.7 |
-| allied-ww2 | TTFT median | 561ms | 60ms |
-| allied-ww2 | TTFT max | 776ms | 66ms |
-| allied-ww2 | slowest turn | 8.1s | 22.5s |
-| allied-ww2 | completion tokens | 66,334 | 61,254 |
+| allied-ww2 | wall per run | 280.5s | 721.4s |
+| allied-ww2 | LLM per run | 194.6s | 532.7s |
+| allied-ww2 | combined tok/s | 159.8 | 54.6 |
+| allied-ww2 | narrate tok/s | 120.4 | 47.4 |
+| allied-ww2 | ruling tok/s | 173.0 | 57.1 |
+| allied-ww2 | extract tok/s | 178.2 | 57.8 |
+| allied-ww2 | TTFT median | 527ms | 61ms |
+| allied-ww2 | TTFT max | 760ms | 66ms |
+| allied-ww2 | slowest turn | 8.1s | 23.6s |
+| allied-ww2 | completion tokens | 62,199 | 58,118 |
 | golden-piracy | runs | 2 | 2 |
 | golden-piracy | turns | 60 | 60 |
-| golden-piracy | wall per run | 252.4s | 679.1s |
-| golden-piracy | LLM per run | 185.5s | 504.2s |
-| golden-piracy | combined tok/s | 157.1 | 55.4 |
-| golden-piracy | narrate tok/s | 119.5 | 48.1 |
-| golden-piracy | ruling tok/s | 179.4 | 58.8 |
-| golden-piracy | extract tok/s | 171.8 | 58.6 |
-| golden-piracy | TTFT median | 504ms | 60ms |
-| golden-piracy | TTFT max | 783ms | 64ms |
-| golden-piracy | slowest turn | 7.6s | 25.9s |
-| golden-piracy | completion tokens | 58,288 | 55,902 |
+| golden-piracy | wall per run | 263.1s | 680.5s |
+| golden-piracy | LLM per run | 189.6s | 499.5s |
+| golden-piracy | combined tok/s | 157.6 | 53.8 |
+| golden-piracy | narrate tok/s | 122.2 | 48.7 |
+| golden-piracy | ruling tok/s | 179.1 | 59.2 |
+| golden-piracy | extract tok/s | 172.1 | 55.5 |
+| golden-piracy | TTFT median | 496ms | 61ms |
+| golden-piracy | TTFT max | 747ms | 120ms |
+| golden-piracy | slowest turn | 7.8s | 20.6s |
+| golden-piracy | completion tokens | 59,756 | 53,787 |
 | noir-1930s | runs | 2 | 2 |
 | noir-1930s | turns | 60 | 60 |
-| noir-1930s | wall per run | 439.7s | 713.7s |
-| noir-1930s | LLM per run | 337.7s | 540.6s |
-| noir-1930s | combined tok/s | 82.1 | 53.5 |
-| noir-1930s | narrate tok/s | 44.0 | 46.1 |
-| noir-1930s | ruling tok/s | 112.3 | 58.5 |
-| noir-1930s | extract tok/s | 98.5 | 56.3 |
-| noir-1930s | TTFT median | 2175ms | 61ms |
-| noir-1930s | TTFT max | 6715ms | 65ms |
-| noir-1930s | slowest turn | 25.2s | 22.8s |
-| noir-1930s | completion tokens | 55,484 | 57,799 |
+| noir-1930s | wall per run | 225.2s | 661.8s |
+| noir-1930s | LLM per run | 170.9s | 510.0s |
+| noir-1930s | combined tok/s | 160.2 | 54.3 |
+| noir-1930s | narrate tok/s | 120.2 | 44.4 |
+| noir-1930s | ruling tok/s | 196.1 | 57.7 |
+| noir-1930s | extract tok/s | 172.2 | 58.1 |
+| noir-1930s | TTFT median | 447ms | 60ms |
+| noir-1930s | TTFT max | 701ms | 96ms |
+| noir-1930s | slowest turn | 7.4s | 23.3s |
+| noir-1930s | completion tokens | 54,765 | 55,393 |
 | space-western | runs | 2 | 2 |
 | space-western | turns | 60 | 60 |
-| space-western | wall per run | 226.7s | 692.5s |
-| space-western | LLM per run | 172.4s | 521.8s |
-| space-western | combined tok/s | 159.9 | 53.4 |
-| space-western | narrate tok/s | 114.0 | 43.5 |
-| space-western | ruling tok/s | 199.0 | 62.1 |
-| space-western | extract tok/s | 172.2 | 56.1 |
-| space-western | TTFT median | 452ms | 60ms |
-| space-western | TTFT max | 780ms | 84ms |
-| space-western | slowest turn | 7.3s | 27.0s |
-| space-western | completion tokens | 55,114 | 55,731 |
+| space-western | wall per run | 224.6s | 657.2s |
+| space-western | LLM per run | 169.8s | 496.5s |
+| space-western | combined tok/s | 158.6 | 52.4 |
+| space-western | narrate tok/s | 112.5 | 45.3 |
+| space-western | ruling tok/s | 199.1 | 61.3 |
+| space-western | extract tok/s | 172.0 | 54.1 |
+| space-western | TTFT median | 461ms | 60ms |
+| space-western | TTFT max | 772ms | 65ms |
+| space-western | slowest turn | 6.8s | 22.2s |
+| space-western | completion tokens | 53,862 | 52,061 |
 | zombie-survival | runs | 2 | 2 |
 | zombie-survival | turns | 60 | 60 |
-| zombie-survival | wall per run | 231.1s | 636.3s |
-| zombie-survival | LLM per run | 173.7s | 487.7s |
-| zombie-survival | combined tok/s | 163.2 | 55.5 |
-| zombie-survival | narrate tok/s | 122.9 | 44.6 |
-| zombie-survival | ruling tok/s | 192.9 | 61.1 |
-| zombie-survival | extract tok/s | 177.1 | 59.3 |
-| zombie-survival | TTFT median | 450ms | 60ms |
-| zombie-survival | TTFT max | 516ms | 68ms |
-| zombie-survival | slowest turn | 7.1s | 21.8s |
-| zombie-survival | completion tokens | 56,671 | 54,108 |
+| zombie-survival | wall per run | 241.2s | 668.5s |
+| zombie-survival | LLM per run | 179.2s | 508.4s |
+| zombie-survival | combined tok/s | 160.1 | 53.8 |
+| zombie-survival | narrate tok/s | 123.9 | 47.6 |
+| zombie-survival | ruling tok/s | 186.8 | 59.8 |
+| zombie-survival | extract tok/s | 173.7 | 55.6 |
+| zombie-survival | TTFT median | 453ms | 60ms |
+| zombie-survival | TTFT max | 724ms | 66ms |
+| zombie-survival | slowest turn | 7.4s | 23.0s |
+| zombie-survival | completion tokens | 57,355 | 54,684 |
 
 ## 2. Per-host stage profile
 
 | Host | Runs | Narrate | Ruling | Extract | Extract: scene | Extract: state | Extract: record | Prompt tokens | Completion tokens |
 |---|---|---|---|---|---|---|---|---|---|
-| Joseph | 10 | 30% | 11% | 59% | 27% | 12% | 21% | 5,329,792 | 291,891 |
-| Mac | 10 | 29% | 12% | 58% | 30% | 9% | 19% | 5,436,660 | 284,794 |
+| Joseph | 10 | 30% | 11% | 59% | 27% | 12% | 20% | 5,319,684 | 287,937 |
+| Mac | 10 | 29% | 13% | 58% | 29% | 9% | 20% | 5,365,325 | 274,043 |
 
 ## 3. Per-run detail
 
 | Run | Genre | Host | Turns | Wall | LLM | Combined tok/s | Narrate tok/s | Ruling tok/s | Extract tok/s | TTFT med | TTFT max | Slowest turn |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0929_allied-ww2_30t | allied-ww2 | Joseph | 30 | 305.2s | 207.8s | 159.7 | 121.1 | 165.1 | 179.7 | 577ms | 776ms | T21 8.1s |
-| 0935_allied-ww2_30t | allied-ww2 | Joseph | 30 | 303.1s | 207.8s | 159.6 | 126.0 | 166.1 | 177.1 | 529ms | 594ms | T25 8.0s |
-| 1025_allied-ww2_30t | allied-ww2 | Mac | 30 | 712.8s | 533.0s | 55.0 | 47.3 | 55.8 | 58.8 | 61ms | 66ms | T14 21.2s |
-| 1038_allied-ww2_30t | allied-ww2 | Mac | 30 | 775.9s | 573.7s | 55.7 | 50.0 | 56.9 | 58.6 | 60ms | 64ms | T11 22.5s |
-| 0921_golden-piracy_30t | golden-piracy | Joseph | 30 | 241.7s | 178.8s | 154.2 | 116.1 | 181.3 | 167.2 | 510ms | 783ms | T12 6.7s |
-| 0925_golden-piracy_30t | golden-piracy | Joseph | 30 | 263.2s | 192.2s | 159.8 | 122.4 | 177.6 | 176.2 | 503ms | 563ms | T13 7.6s |
-| 1002_golden-piracy_30t | golden-piracy | Mac | 30 | 674.5s | 507.9s | 55.2 | 48.0 | 58.5 | 58.5 | 60ms | 62ms | T27 23.0s |
-| 1013_golden-piracy_30t | golden-piracy | Mac | 30 | 683.8s | 500.5s | 55.7 | 48.2 | 59.1 | 58.6 | 61ms | 64ms | T15 25.9s |
-| 0839_noir-1930s_30t | noir-1930s | Joseph | 30 | 648.8s | 502.2s | 54.4 | 25.5 | 78.6 | 68.2 | 5000ms | 6715ms | T1 25.2s |
-| 0839_noir-1930s_30t | noir-1930s | Mac | 30 | 707.3s | 541.5s | 53.8 | 46.8 | 59.1 | 56.3 | 61ms | 64ms | T8 22.8s |
-| 0901_noir-1930s_30t | noir-1930s | Joseph | 30 | 230.6s | 173.2s | 162.5 | 114.4 | 197.1 | 176.7 | 456ms | 528ms | T8 7.3s |
-| 0901_noir-1930s_30t | noir-1930s | Mac | 30 | 720.1s | 539.6s | 53.1 | 45.5 | 57.9 | 56.2 | 60ms | 65ms | T9 22.2s |
-| 0905_space-western_30t | space-western | Joseph | 30 | 230.0s | 174.7s | 157.9 | 116.3 | 198.5 | 168.9 | 448ms | 780ms | T20 7.3s |
-| 0909_space-western_30t | space-western | Joseph | 30 | 223.4s | 170.0s | 161.9 | 111.5 | 199.5 | 175.5 | 455ms | 522ms | T12 6.5s |
-| 0913_space-western_30t | space-western | Mac | 0 | 0.0s | 0.0s | 0.0 | 0.0 | 0.0 | 0.0 | 0ms | 0ms | T0 0.0s |
-| 0915_space-western_30t | space-western | Mac | 30 | 700.1s | 532.4s | 51.6 | 44.6 | 61.0 | 53.1 | 60ms | 84ms | T20 27.0s |
-| 0927_space-western_30t | space-western | Mac | 30 | 685.0s | 511.3s | 55.3 | 42.3 | 63.2 | 59.1 | 60ms | 64ms | T20 23.5s |
-| 0913_zombie-survival_30t | zombie-survival | Joseph | 30 | 215.3s | 163.7s | 161.6 | 115.4 | 194.3 | 175.7 | 443ms | 516ms | T13 6.4s |
-| 0916_zombie-survival_30t | zombie-survival | Joseph | 30 | 247.0s | 183.6s | 164.6 | 128.7 | 191.5 | 178.3 | 457ms | 515ms | T17 7.1s |
-| 0939_zombie-survival_30t | zombie-survival | Mac | 30 | 640.9s | 489.5s | 55.4 | 45.0 | 61.1 | 58.9 | 60ms | 68ms | T9 21.6s |
-| 0950_zombie-survival_30t | zombie-survival | Mac | 30 | 631.6s | 485.8s | 55.6 | 44.1 | 61.1 | 59.6 | 60ms | 66ms | T30 21.8s |
+| 1152_allied-ww2_30t | allied-ww2 | Joseph | 30 | 275.2s | 188.8s | 161.5 | 120.6 | 176.7 | 180.5 | 532ms | 747ms | T20 7.2s |
+| 1157_allied-ww2_30t | allied-ww2 | Joseph | 30 | 285.8s | 200.4s | 158.2 | 120.3 | 169.5 | 175.9 | 523ms | 760ms | T29 8.1s |
+| 1252_allied-ww2_30t | allied-ww2 | Mac | 30 | 692.3s | 510.6s | 54.7 | 47.9 | 56.8 | 57.9 | 61ms | 66ms | T25 22.1s |
+| 1304_allied-ww2_30t | allied-ww2 | Mac | 0 | 0.0s | 0.0s | 0.0 | 0.0 | 0.0 | 0.0 | 0ms | 0ms | T0 0.0s |
+| 1306_allied-ww2_30t | allied-ww2 | Mac | 30 | 750.5s | 554.7s | 54.4 | 47.0 | 57.5 | 57.7 | 60ms | 64ms | T27 23.6s |
+| 1143_golden-piracy_30t | golden-piracy | Joseph | 30 | 261.7s | 190.4s | 159.1 | 123.5 | 183.5 | 172.9 | 492ms | 747ms | T17 7.6s |
+| 1147_golden-piracy_30t | golden-piracy | Joseph | 30 | 264.6s | 188.8s | 156.0 | 120.9 | 175.0 | 171.3 | 521ms | 597ms | T7 7.8s |
+| 1228_golden-piracy_30t | golden-piracy | Mac | 30 | 677.3s | 493.3s | 53.3 | 49.0 | 59.4 | 54.4 | 61ms | 120ms | T26 20.6s |
+| 1240_golden-piracy_30t | golden-piracy | Mac | 30 | 683.7s | 505.7s | 54.4 | 48.4 | 59.1 | 56.4 | 61ms | 63ms | T22 20.0s |
+| 1118_noir-1930s_30t | noir-1930s | Joseph | 30 | 223.3s | 168.6s | 159.7 | 120.3 | 199.3 | 170.7 | 447ms | 701ms | T25 7.4s |
+| 1118_noir-1930s_30t | noir-1930s | Mac | 30 | 654.2s | 513.3s | 55.6 | 41.3 | 60.6 | 60.4 | 60ms | 63ms | T15 20.6s |
+| 1122_noir-1930s_30t | noir-1930s | Joseph | 30 | 227.1s | 173.2s | 160.8 | 120.2 | 192.9 | 173.7 | 447ms | 508ms | T20 6.9s |
+| 1130_noir-1930s_30t | noir-1930s | Mac | 30 | 669.3s | 506.6s | 53.0 | 47.1 | 55.0 | 55.6 | 60ms | 96ms | T1 23.3s |
+| 1126_space-western_30t | space-western | Joseph | 30 | 222.1s | 168.8s | 155.5 | 115.5 | 197.6 | 166.6 | 454ms | 772ms | T19 6.8s |
+| 1130_space-western_30t | space-western | Joseph | 30 | 227.0s | 170.8s | 161.7 | 109.3 | 200.5 | 177.1 | 465ms | 764ms | T25 6.7s |
+| 1142_space-western_30t | space-western | Mac | 30 | 667.8s | 510.7s | 51.9 | 45.6 | 60.2 | 53.3 | 60ms | 63ms | T1 22.2s |
+| 1153_space-western_30t | space-western | Mac | 30 | 646.5s | 482.2s | 53.0 | 44.9 | 62.4 | 54.9 | 60ms | 65ms | T1 21.1s |
+| 1134_zombie-survival_30t | zombie-survival | Joseph | 30 | 243.8s | 180.8s | 160.1 | 127.2 | 182.3 | 173.2 | 451ms | 502ms | T16 7.4s |
+| 1138_zombie-survival_30t | zombie-survival | Joseph | 30 | 238.6s | 177.5s | 160.0 | 120.5 | 191.5 | 174.2 | 484ms | 724ms | T16 7.1s |
+| 1205_zombie-survival_30t | zombie-survival | Mac | 30 | 698.8s | 533.9s | 53.4 | 48.9 | 58.2 | 54.6 | 60ms | 66ms | T16 23.0s |
+| 1217_zombie-survival_30t | zombie-survival | Mac | 30 | 638.2s | 482.8s | 54.2 | 46.1 | 61.5 | 56.6 | 60ms | 66ms | T27 20.3s |
 
 ## 4. Totals
 
-- LLM time across all complete runs: 7369.3s
-- Completion tokens: 576,685
-- Prompt tokens: 10,766,452
-- Mean combined throughput: 78.3 tok/s
+- LLM time across all complete runs: 6902.2s
+- Completion tokens: 561,980
+- Prompt tokens: 10,685,009
+- Mean combined throughput: 81.4 tok/s
 
 ## 5. Runs with incomplete data
 
-- 0913_space-western_30t: no turn events
-- 0913_space-western_30t: no stage timings
+- 1304_allied-ww2_30t: no turn events
+- 1304_allied-ww2_30t: no stage timings
