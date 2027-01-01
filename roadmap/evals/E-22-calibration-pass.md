@@ -260,6 +260,48 @@ golden-piracy T2, allied-ww2 T18, noir T7), 1 C-3 relief (zombie T19-20 window),
 pushback (zombie T1-5 window, proxy victim). C-5 dropped from the sheet because of the
 quote gap above.
 
+### 2027-01-01 — Part 3 sheet answered: judge overturned on 6 of 8 C-2 items
+
+Owner answered the 10-question sheet. The eight C-2 items (judge had counted all eight
+`traced=True`):
+
+| # | Case | Judge | Owner | Owner's reason |
+|---|---|---|---|---|
+| Q1 | mycelium surge after player hacks it | trace | **no** | consequence of the player's act |
+| Q2 | tendril slam during player's knife breach | trace | **no** | scene decoration around the action |
+| Q3 | NPC signs off on player's claim | trace | **no** | compliance, not independence |
+| Q4 | unnamed hand clamps player's wrist | trace | **yes** | "genuinely unrelated to the player's action and a novel thing" |
+| Q5 | grim nod in compliance with command | trace | **no** | reactive |
+| Q6 | NPC intercepts path with two men | trace | **no** | reactive obstacle |
+| Q7 | aftermath is player's own command | trace | **no** | should be traced=False |
+| Q8 | unrelated NPC approaches mid-threat | trace | **yes** | "even if we're acting to the player, at least it's not the same NPC… something new and dynamic" |
+
+Agreement: **2 of 8**. Caveat: the sheet was stratified to the audit's borderline cases, so
+6-of-8 disagreement confirms the failure modes rather than estimating overall judge
+accuracy; the v2 re-score gives the unbiased number. C-3: owner confirms the judge's
+relief (q9) and pushback (q10) calls — proxy victim accepted as pushback.
+
+**Owner's criterion, in his words:** the traced aftermaths are "a reaction to the player…
+an expected reaction, not a truly novel invention of the world"; novelty can come from a
+new actor even inside a reactive frame (q8 note). Reactive continuations of existing
+threads do not count; organically formed new elements do.
+
+**C-2-strict v2 (owner's rule, replaces the draft above).** A dramatic action earns a
+trace only if the aftermath (within 2 turns) introduces a world element **not in direct
+response to that action**: an independent act by a non-player actor on its own agenda
+(new or existing NPC), an environment act (growth, weather, machinery), or a new thread /
+fact forming on its own. Excluded: NPC affective/physical reactions to the player's act
+(flinch, recoil, freeze, scramble, comply, block, obstacle), player-action restatements
+and player dialogue as aftermath, mental-state-only claims, duplicate aftermaths. Judge
+prompt adds: "name the actor and the act; is this act a response to the player's dramatic
+action? if yes → not a trace."
+
+Earn-test implication: the World step's beat candidates (pressure/revelation/complication,
+new threads and highlights) are exactly the novel/independent kind v2 counts. Under v2,
+world-on vs world-off becomes a measurable comparison for the first time; until then the
+earn-test question stays open, and the current evidence says the World step is unproven
+while paying ~12% of each turn's token cost.
+
 ## Fixes Applied
 
 (none yet)
@@ -268,13 +310,12 @@ quote gap above.
 
 1. ~~Part 2~~ **Done** — bands, decision rule, World-step cost in Progress above.
 2. Part 1 remainder: C-3 relief/pushback and C-8 spot-audit (the earn-case side);
-   record verdicts here.
-3. Decision needed from owner: implement **C-2-strict** in the scorer and re-score the 35
-   existing runs under it (judge calls only, no new runs). Code change to the instrument,
-   so it waits for a go-ahead.
-4. Part 3 sheet is live as an answerLater page ("E-22 judge calibration sheet"). When the
-   answers arrive, compute judge-vs-human agreement per criterion and note which measures
-   survive; the sheet does not gate anything else.
+   record verdicts here. Owner's sheet answers already validate two C-3 judgments (q9,
+   q10).
+3. Decision needed from owner: implement **C-2-strict v2** (definition below, owner's
+   novelty rule) in the scorer and re-score the 35 existing runs under it (judge calls
+   only, no new runs). Code change to the instrument, so it waits for a go-ahead.
+4. ~~Part 3 sheet~~ **Answered 2027-01-01** — see Progress entry below.
 5. Follow-ups recorded but not done: correct E-21 REPORT.md's spread example (the 100-vs-50
    pair is zombie-survival C-3 relief, not C-2); add judge quotes to C-5 contradiction
    entries in the scorer so contradictions become auditable.
