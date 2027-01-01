@@ -1120,6 +1120,10 @@ def build_group_report(
     lines.append(f"- Baseline groups: {', '.join(str(g) for g in group_dirs) or 'none'}")
     lines.append(f"- Comparison groups: {', '.join(str(g) for g in compare_dirs) or 'none'}")
     lines.append("")
+    lines.append("Every automatic measure in this report is `provisional` until compared with "
+                 "the owner's ratings. C-1 is an owner-rated criterion and is not measured "
+                 "automatically.")
+    lines.append("")
 
     scored = baseline_runs + compare_runs
 

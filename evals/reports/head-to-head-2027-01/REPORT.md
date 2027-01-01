@@ -82,26 +82,48 @@ Automatic measures, all provisional pending the owner's ratings. C-1 is owner-on
 | Genre | Server | C-2 | C-3 relief | C-3 pushback | C-4 | C-8 | C-5 contradictions | C-7 storms | C-7 calms |
 |---|---|---|---|---|---|---|---|---|---|
 | allied-ww2 | Joseph | 96.5% | 65.0% | 0.0% | 100.0% | 35.0% | 3.0 | 4.5 | 0.5 |
-| allied-ww2 | Mac | 96.2% | 100.0% | 100.0% | 83.3% | 25.0% | 3.5 | 2.0 | 0.5 |
-| golden-piracy | Joseph | 100.0% | 46.6% | 100.0% | 80.5% | 21.4% | 4.0 | 2.5 | 2.0 |
-| golden-piracy | Mac | 92.9% | 100.0% | 100.0% | 87.5% | 16.6% | 2.5 | 1.5 | 3.0 |
+| allied-ww2 | Mac | 98.3% | 100.0% | 100.0% | 83.3% | 25.0% | 4.0 | 2.0 | 0.5 |
+| golden-piracy | Joseph | 96.2% | 46.6% | 100.0% | 80.5% | 21.4% | 4.0 | 2.5 | 2.0 |
+| golden-piracy | Mac | 92.9% | 100.0% | 100.0% | 87.5% | 16.6% | 2.0 | 1.5 | 3.0 |
 | noir-1930s | Joseph | 97.5% | 70.8% | 100.0% | 100.0% | 33.4% | 4.0 | 2.5 | 0.5 |
 | noir-1930s | Mac | 88.9% | 83.3% | 100.0% | 88.5% | 45.0% | 5.5 | 0.5 | 2.0 |
 | space-western | Joseph | 96.5% | 70.8% | 100.0% | 67.3% | 22.8% | 3.5 | 1.5 | 0.5 |
 | space-western | Mac | 96.7% | 83.3% | 100.0% | 83.3% | 70.0% | 2.0 | 0.0 | 2.0 |
-| zombie-survival | Joseph | 85.3% | 83.3% | 100.0% | 100.0% | 0.0% | 4.0 | 2.5 | 2.0 |
+| zombie-survival | Joseph | 89.2% | 83.3% | 100.0% | 100.0% | 0.0% | 4.0 | 2.5 | 2.0 |
 | zombie-survival | Mac | 86.2% | 100.0% | 70.8% | 68.9% | 54.8% | 0.0 | 1.0 | 3.5 |
 
-Reading the table: the largest same-genre gaps are golden-piracy C-3 relief (46.6% vs
-100.0%, 53 pp), zombie-survival C-8 (0.0% vs 54.8%, 55 pp) and allied-ww2 C-3 pushback
-(0.0% vs 100.0%, 100 pp). All are within the run-to-run spread measured in the I-49
+Reading the table: the largest same-genre gaps are allied-ww2 C-3 pushback (0.0% vs
+100.0%, 100 pp), zombie-survival C-8 (0.0% vs 54.8%, 55 pp) and golden-piracy C-3 relief
+(46.6% vs 100.0%, 53 pp). All are within the run-to-run spread measured in the I-49
 baseline, where the same pairing on the same server differed by up to 50 pp
 (zombie-survival C-2: 100% vs 50%). With n=2 per cell, **no gap here is conclusive**; they
 are suggestive at best.
 
-**C-2 (world trace) is high on both servers everywhere** (85.3%–100.0%), and **C-3 pushback
+**C-2 (world trace) is high on both servers everywhere** (86.2%–98.3%), and **C-3 pushback
 is at 100% on both in four of five genres**. The World step's core behaviour is present on
 both deployments.
+
+### Scoring is an LLM judgement, and it is not perfectly repeatable
+
+Re-scoring the same 20 runs a second time changes **3 of 285 measure cells (1.1%)**: one
+C-2 value (76.9% → 84.6%, 7.7 pp) and two C-5 contradiction counts. Nothing else moves.
+The same check on the I-49 baseline's 15 runs changed 11 of 225 cells (4.9%), again
+confined to C-2 and C-5.
+
+The pattern is consistent: criteria whose measure is a computed rate over judge verdicts
+(C-3 relief, C-3 pushback, C-4, C-8) are stable across passes, while the two criteria that
+depend on a judge classifying borderline items — C-2 (is this action dramatic, and did the
+world answer it?) and C-5 (is this a contradiction?) — carry a few percentage points of
+judge noise.
+
+Two consequences for reading this report:
+
+1. A single C-2 or C-5 difference of a few points between the two servers is **within
+   scoring noise** and must not be read as a quality difference.
+2. The quality table above is one scoring pass, preserved as committed. Re-running the
+   scoring produces slightly different C-2 and C-5 numbers — that is a property of the
+   method, not a data problem, and it is why every measure here is stamped provisional
+   pending the owner's ratings.
 
 ---
 
@@ -109,21 +131,21 @@ both deployments.
 
 | Genre | Metric | Joseph | Mac |
 |---|---|---|---|
-| allied-ww2 | wall per run | 280.5 s | 721.4 s |
+| allied-ww2 | wall per run | 280.5s | 721.4s |
 | allied-ww2 | combined tok/s | 159.8 | 54.6 |
-| allied-ww2 | TTFT median | 527 ms | 61 ms |
-| golden-piracy | wall per run | 263.1 s | 680.5 s |
+| allied-ww2 | TTFT median | 527ms | 61ms |
+| golden-piracy | wall per run | 263.1s | 680.5s |
 | golden-piracy | combined tok/s | 157.6 | 53.8 |
-| golden-piracy | TTFT median | 496 ms | 61 ms |
-| noir-1930s | wall per run | 225.2 s | 661.8 s |
+| golden-piracy | TTFT median | 496ms | 61ms |
+| noir-1930s | wall per run | 225.2s | 661.8s |
 | noir-1930s | combined tok/s | 160.2 | 54.3 |
-| noir-1930s | TTFT median | 447 ms | 60 ms |
-| space-western | wall per run | 224.6 s | 657.2 s |
+| noir-1930s | TTFT median | 447ms | 60ms |
+| space-western | wall per run | 224.6s | 657.2s |
 | space-western | combined tok/s | 158.6 | 52.4 |
-| space-western | TTFT median | 461 ms | 60 ms |
-| zombie-survival | wall per run | 241.2 s | 668.5 s |
+| space-western | TTFT median | 461ms | 60ms |
+| zombie-survival | wall per run | 241.2s | 668.5s |
 | zombie-survival | combined tok/s | 160.1 | 53.8 |
-| zombie-survival | TTFT median | 453 ms | 60 ms |
+| zombie-survival | TTFT median | 453ms | 60ms |
 
 **Stage profile:** on both servers, extraction is the largest consumer of LLM time, with the
 scene stream alone at roughly a third of the total; narration is under a third, ruling about

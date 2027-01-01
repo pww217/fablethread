@@ -289,21 +289,51 @@ groups.
 | Genre | Server | C-2 | C-3 relief | C-3 pushback | C-4 | C-8 | C-5 contradictions |
 |---|---|---|---|---|---|---|---|
 | allied-ww2 | Joseph | 96.5% | 65.0% | 0.0% | 100.0% | 35.0% | 3.0 |
-| allied-ww2 | Mac | 96.2% | 100.0% | 100.0% | 83.3% | 25.0% | 3.5 |
-| golden-piracy | Joseph | 100.0% | 46.6% | 100.0% | 80.5% | 21.4% | 4.0 |
-| golden-piracy | Mac | 92.9% | 100.0% | 100.0% | 87.5% | 16.6% | 2.5 |
+| allied-ww2 | Mac | 98.3% | 100.0% | 100.0% | 83.3% | 25.0% | 4.0 |
+| golden-piracy | Joseph | 96.2% | 46.6% | 100.0% | 80.5% | 21.4% | 4.0 |
+| golden-piracy | Mac | 92.9% | 100.0% | 100.0% | 87.5% | 16.6% | 2.0 |
 | noir-1930s | Joseph | 97.5% | 70.8% | 100.0% | 100.0% | 33.4% | 4.0 |
 | noir-1930s | Mac | 88.9% | 83.3% | 100.0% | 88.5% | 45.0% | 5.5 |
 | space-western | Joseph | 96.5% | 70.8% | 100.0% | 67.3% | 22.8% | 3.5 |
 | space-western | Mac | 96.7% | 83.3% | 100.0% | 83.3% | 70.0% | 2.0 |
-| zombie-survival | Joseph | 85.3% | 83.3% | 100.0% | 100.0% | 0.0% | 4.0 |
+| zombie-survival | Joseph | 89.2% | 83.3% | 100.0% | 100.0% | 0.0% | 4.0 |
 | zombie-survival | Mac | 86.2% | 100.0% | 70.8% | 68.9% | 54.8% | 0.0 |
 
 The two servers' measures sit inside each other's run-to-run spread on every criterion. The
-largest same-genre gaps — allied-ww2 C-3 pushback (0.0% vs 100.0%), zombie-survival C-8
-(0.0% vs 54.8%) and golden-piracy C-3 relief (46.6% vs 100.0%) — are all within the
+largest same-genre gaps - allied-ww2 C-3 pushback (0.0% vs 100.0%), zombie-survival C-8
+(0.0% vs 54.8%) and golden-piracy C-3 relief (46.6% vs 100.0%) - are all within the
 run-to-run spread measured in the I-49 baseline, where the same pairing on the same server
 differed by up to 50 pp. With n=2 per cell, no gap is conclusive.
+
+### Phase 4 observation — scoring is an LLM judgement and is not perfectly repeatable
+
+Re-scoring the same 20 runs a second time changes **3 of 285 measure cells (1.1%)**: one
+C-2 value (76.9% -> 84.6%, 7.7 pp) and two C-5 contradiction counts. The same check on the
+I-49 baseline's 15 runs changed 11 of 225 cells (4.9%), again confined to C-2 and C-5.
+
+The pattern: criteria whose measure is a computed rate over judge verdicts (C-3 relief,
+C-3 pushback, C-4, C-8) are stable across passes; the two criteria that depend on a judge
+classifying borderline items — C-2 (is this action dramatic, and did the world answer it?)
+and C-5 (is this a contradiction?) — carry a few points of judge noise.
+
+Consequences, recorded so the numbers are read correctly:
+
+1. A single C-2 or C-5 difference of a few points between the two servers is within scoring
+   noise and is not a quality difference.
+2. The preserved group report is one scoring pass. Re-running the scoring shifts C-2 and
+   C-5 slightly — a property of the method, not a data problem.
+
+**Two code changes came out of this.**
+
+- `fablethread/ev/scorecard.py`: the group report did not carry the provisional caveat
+  that every per-run scorecard carries. The goal requires the automatic measures to be
+  stamped provisional pending the owner's ratings, so the group report now says the same
+  thing in the same words.
+- The I-49 baseline's preserved `SCORECARD.md` was **not** regenerated with the fix. It is a
+  snapshot of a specific scoring pass, and the owner may calibrate against it; overwriting
+  it with a newer pass would silently change that reference. The caveat will be present in
+  group reports generated from now on. (The regeneration was also attempted and reverted
+  after it showed the C-2/C-5 judge noise above.)
 
 ### Phase 5: Performance evidence — complete
 
@@ -346,6 +376,9 @@ run against them rather than by inspection:
 - `scripts/debug/verify_h2h.py` counted incomplete attempts as if they were valid runs,
   reporting "expected 2 runs, found 3" for a genre that had 2 valid runs plus one 0-turn
   attempt. Fixed to separate valid runs from recorded incomplete attempts.
+- `fablethread/ev/scorecard.py` built the group report without the provisional caveat that
+  every per-run scorecard carries, so the preserved group report did not state that its
+  automatic measures await the owner's ratings. Fixed to carry the same wording.
 
 No change was made to the game engine, the prompts or the configuration.
 

@@ -7,6 +7,11 @@ build/
 *.egg-info/
 .pytest_cache/
 
+# Local tooling scratch — never committed.
+.openchamber/
+scripts/debug/model_bench.py
+scripts/debug/mtp_bench.py
+
 # Logs
 logs/
 logs/.gitkeep
@@ -39,7 +44,13 @@ evals/runs/**/prompts.jsonl
 evals/runs/**/state.yaml
 evals/runs/**/chronicle.md
 evals/runs/**/run-meta.yaml
+# Per-run generated files (scorecard.md, report.md) are run data too.
+evals/runs/**/scorecard.md
+evals/runs/**/report.md
+# Whole dated run trees, including the 2027 ones that the pattern above
+# predates. Reports live under evals/reports/ and stay tracked.
 evals/runs/2026-*/
+evals/runs/2027-*/
 .run/
 .eval-tmp/
 
