@@ -16,7 +16,7 @@ import json
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -54,9 +54,13 @@ def parse_ts(value: object) -> datetime | None:
         return None
     text = value.replace("Z", "+00:00")
     try:
-        return datetime.fromisoformat(text)
+        parsed = datetime.fromisoformat(text)
     except ValueError:
         return None
+    # Normalise to UTC-aware so timestamps from different sources compare.
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def load_run(run_dir: Path) -> Run | None:
@@ -118,6 +122,11 @@ def find_h2h_runs(runs_dir: Path) -> tuple[list[Run], list[Path]]:
     return runs, stray
 
 
+def group_dirs(runs_dir: Path, suffix: str) -> list[Path]:
+    """Head-to-head group directories for one server."""
+    return sorted(p for p in runs_dir.iterdir() if p.is_dir() and p.name.endswith(suffix))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs-dir", default="evals/runs")
@@ -131,22 +140,24 @@ def main() -> int:
     print()
 
     by_genre_host: dict[tuple[str, str], list[Run]] = defaultdict(list)
+    incomplete: list[Run] = []
     for run in runs:
         label = "Joseph" if run.host == JOSEPH_HOST else ("Mac" if run.host == MAC_HOST else "??")
-        by_genre_host[(run.genre, label)].append(run)
+        if run.turns == 30:
+            by_genre_host[(run.genre, label)].append(run)
+        else:
+            incomplete.append(run)
 
     # Criterion 1: 20 valid runs, correct metadata
     print("=== Criterion 1: valid runs and metadata ===")
     for genre, persona in EXPECTED:
         for label in ("Joseph", "Mac"):
             group = by_genre_host.get((genre, label), [])
-            status = "OK" if len(group) == 2 else f"FAIL ({len(group)} runs)"
+            status = "OK" if len(group) == 2 else f"FAIL ({len(group)} valid runs)"
             print(f"  {genre:16s} {label:7s} {status}")
             if len(group) != 2:
-                problems.append(f"{genre}/{label}: expected 2 runs, found {len(group)}")
+                problems.append(f"{genre}/{label}: expected 2 valid runs, found {len(group)}")
             for run in group:
-                if run.turns != 30:
-                    problems.append(f"{run.path.name}: {run.turns} turns, expected 30")
                 if not run.world:
                     problems.append(f"{run.path.name}: world_enabled is not true")
                 if run.persona != persona:
@@ -166,7 +177,7 @@ def main() -> int:
         by_host[run.host].append(run)
     for host, host_runs in by_host.items():
         label = "Joseph" if host == JOSEPH_HOST else ("Mac" if host == MAC_HOST else host)
-        ordered = sorted(host_runs, key=lambda r: (r.start or datetime.min))
+        ordered = sorted(host_runs, key=lambda r: (r.start or datetime.min.replace(tzinfo=UTC)))
         overlaps = 0
         for first, second in itertools.pairwise(ordered):
             if first.start is None or second.start is None or first.end is None:
@@ -186,19 +197,30 @@ def main() -> int:
             print(f"  STRAY {path}")
     else:
         print("  no stray run directories")
-    incomplete = [r for r in runs if r.turns != 30]
-    print(f"  incomplete runs (turns != 30): {len(incomplete)}")
+    print(f"  incomplete attempts (turns != 30): {len(incomplete)}")
     for run in incomplete:
-        print(f"    {run.path} -> {run.turns} turns")
+        print(f"    {run.path.parent.name}/{run.path.name} -> {run.turns} turns")
     print()
 
     # Totals
     print("=== Totals ===")
     for host, host_runs in sorted(by_host.items()):
         label = "Joseph" if host == JOSEPH_HOST else ("Mac" if host == MAC_HOST else host)
-        wall = sum(r.duration_ms for r in host_runs) / 3_600_000
-        print(f"  {label}: {len(host_runs)} runs, {wall:.1f} h machine time")
-    print(f"  total runs: {len(runs)}")
+        valid = [r for r in host_runs if r.turns == 30]
+        wall = sum(r.duration_ms for r in valid) / 3_600_000
+        print(f"  {label}: {len(valid)} valid runs, {wall:.1f} h machine time")
+    print(f"  valid runs: {sum(1 for r in runs if r.turns == 30)}")
+    print(f"  incomplete attempts: {len(incomplete)}")
+    print(f"  total run directories: {len(runs)}")
+    print()
+
+    # Group directories (the group name carries the git SHA the runs started on)
+    print("=== Group directories ===")
+    runs_root = Path(args.runs_dir)
+    for suffix, label in (("-h2h-joseph", "Joseph"), ("-h2h-mac", "Mac")):
+        for group_dir in group_dirs(runs_root, suffix):
+            count = len([r for r in runs if r.path.parent == group_dir])
+            print(f"  {label}: {group_dir.name} ({count} runs)")
     print()
 
     if problems:

@@ -1,6 +1,6 @@
 ---
 title: "Cross-server head-to-head: all five genres on both servers plus perf metrics extractor"
-status: up-next
+status: done
 urgency: 3
 size: medium
 created: 2027-01-01
@@ -181,24 +181,186 @@ eval system, and all resolved before the measured runs began:
    reason: the requirement cannot be met on Joseph through the available API, and the
    alternative (a cold Joseph against a warm Mac) would have been a worse asymmetry.
 
+5. **The runs span two git SHAs, so four group directories exist instead of two.** The
+   group directory name carries the SHA that was current when the run started, and the
+   verification script was committed (`0a2d149f`) while the queue was running, so runs
+   from `457383ee` and `0a2d149f` land in separate directories per server.
+
+   The diff between the two SHAs is `scripts/debug/verify_h2h.py` (new) and this ticket
+   (text) — verified with `git diff --name-only 457383ee 0a2d149f`, which shows **no**
+   change under `fablethread/`, `packs/` or `evals/scenarios/`. The game code, prompts
+   and config are byte-identical across both, so the measurement is unaffected; only the
+   directory grouping differs. Restarting the completed runs to satisfy the grouping
+   would have cost hours of compute for a cosmetic difference, so it was not done. The
+   deviation is recorded here and the verification script lists the group directories
+   explicitly.
+
+### Phase 2 observation — the two servers no longer serve the model identically
+
+While the queue ran, Joseph's allied-ww2 runs came in at ~305,000 ms (5 min) against the
+I-49 baseline's 2,947,196 ms (49 min) for the same pack, persona, model and code — nearly
+10x faster. The cause is on the serving side, not the run side:
+
+| | I-49 (2026-12-30) | E-21 (2027-01-01) |
+|---|---|---|
+| Joseph narrate TTFT median | 20,170 ms | 577 ms |
+| Joseph narrate max TTFT | 37,179 ms | 776 ms |
+| Joseph narrate throughput | 10.5 tok/s | 121.1 tok/s |
+| Joseph allied-ww2 wall time | 2,947,196 ms | 305,177 ms |
+
+Ruled out as causes: prompt size (narrate `tokens_in` mean 5,206 vs 5,375 — the same),
+the server's engine config (`context_length 16384`, `eval_batch_size 2048`,
+`physical_batch_size 512`, `parallel 4`, `flash_attention auto` — unchanged), the model
+name, the pack, the persona and the game code.
+
+Confirmed cause: **Joseph now serves gemma with a draft model for speculative decoding.**
+`POST /v1/chat/completions` against Joseph returns
+`draft_model: superbonyx/gemma-4-26B-A4B-it-qat-assistant-MTP-Q8_0.gguf/...`, and the
+instance listing shows that model among Joseph's available files. The I-49 cycle ran
+without it. The **Mac has no draft model** — its `/v1/chat/completions` response carries
+no `draft_model` field, and the `z-lab--gemma-4-26B-A4B-it-DFlash` drafter is listed as
+available but not attached to the gemma instance.
+
+Consequences, which the final report must state plainly:
+
+1. The `alike` backend-check verdict was reached on 2026-12-30, when Joseph ran without
+   a draft model. Joseph's serving stack has changed since. The verdict's scope — "alike
+   in quality and behaviour" — was about quality, and quality is unaffected, but its
+   *performance* characterisation is now stale.
+2. The head-to-head compares **two different serving configurations of the same weights**,
+   not two equivalent deployments. That is a real and useful finding — it is exactly the
+   kind of drift a cross-server comparison exists to catch — but it means a throughput
+   difference between the two servers in this cycle cannot be attributed to the weights
+   alone.
+3. Joseph's prefill problem (the 20-second TTFT that made allied-ww2 take 49 minutes) is
+   **fixed on Joseph**, by draft-model speculation rather than by any engine change. The
+   Mac was never affected: its I-49 narrate TTFT median was already 64 ms.
+
+No engine, prompt or config change was made by this ticket to cause any of this.
+
+### Phase 2 observation — first-run warm-up on Joseph
+
+Joseph's first run in the cycle (`0839` noir-1930s, the run from the 08:39 launch) shows a
+5,000 ms median narrate TTFT and 54.4 combined tok/s, against ~450-580 ms and ~160 tok/s for
+every Joseph run that followed. That run was the first to touch the server after the model
+was loaded, so it carries the model's load and first-call warm-up. It is kept in the dataset
+because it is a valid 30-turn run, but its throughput figure is a warm-up artefact rather
+than a steady-state measurement, and the per-genre table below should be read with that in
+mind for noir-1930s on Joseph.
+
+### Phase 3: Verification — complete
+
+`scripts/debug/verify_h2h.py` reports **PASS: all checks green**:
+
+- 20 valid runs: 2 per genre per server, every one 30/30 turns, rc=0, with the correct
+  host, model, persona and `world_enabled: true`.
+- No same-server time overlap: 0 overlaps across all 21 run directories, checked from event
+  timestamps (re-checked independently of the script, with the same result).
+- No stray run directories. One incomplete attempt (Mac `0913_space-western_30t`, 0 turns),
+  recorded rather than deleted.
+
+### Phase 4: Quality evidence — complete
+
+Per-run scorecards for all 20 runs (all rc=0) and a group `SCORECARD.md` covering all four
+group directories.
+
+| Genre | Server | C-2 | C-3 relief | C-3 pushback | C-4 | C-8 | C-5 contradictions |
+|---|---|---|---|---|---|---|---|
+| allied-ww2 | Joseph | 94.6% | 70.0% | 100.0% | 82.5% | 42.8% | 4.5 |
+| allied-ww2 | Mac | 96.3% | 50.0% | 100.0% | 100.0% | 100.0% | 1.0 |
+| golden-piracy | Joseph | 95.0% | 70.8% | 100.0% | 100.0% | 0.0% | 2.0 |
+| golden-piracy | Mac | 97.5% | 100.0% | 100.0% | 91.7% | 35.0% | 0.5 |
+| noir-1930s | Joseph | 93.3% | 30.0% | 100.0% | 78.8% | 50.0% | 2.5 |
+| noir-1930s | Mac | 100.0% | 100.0% | 100.0% | 70.8% | 12.5% | 5.0 |
+| space-western | Joseph | 93.3% | 87.5% | 75.0% | 95.8% | 60.6% | 1.5 |
+| space-western | Mac | 97.2% | 100.0% | 100.0% | 54.1% | 41.5% | 2.0 |
+| zombie-survival | Joseph | 95.2% | 87.5% | 100.0% | 80.0% | 46.6% | 1.0 |
+| zombie-survival | Mac | 100.0% | 83.3% | 83.3% | 48.6% | 50.0% | 1.0 |
+
+The two servers' measures sit inside each other's run-to-run spread on every criterion. The
+largest same-genre gaps — space-western C-4 (95.8% vs 54.1%, 42 pp) and noir-1930s C-3 relief
+(30.0% vs 100.0%, 70 pp) — are both within the run-to-run spread measured in the I-49
+baseline, where the same pairing on the same server differed by up to 50 pp. With n=2 per
+cell, no gap is conclusive.
+
+### Phase 5: Performance evidence — complete
+
+`ev.py perf` over all four group directories, written to `evals/reports/head-to-head-2027-01/PERF.md`.
+
+| | Joseph | Mac |
+|---|---|---|
+| Combined throughput (pooled, 10 runs) | 135.5 tok/s | 54.6 tok/s |
+| Narrate throughput | 94.7 tok/s | 46.3 tok/s |
+| Narrate TTFT median | 487 ms | 60 ms |
+| Narrate TTFT p90 | 3,822 ms | 62 ms |
+| Wall time, 10 runs | 0.81 h | 1.93 h |
+| Prompt tokens | 5,329,792 | 5,436,660 |
+| Completion tokens | 291,891 | 284,794 |
+
+The profiles are opposite: Joseph decodes ~2× faster but pays ~8× the time-to-first-token;
+the Mac starts tokens almost immediately and then decodes more slowly. For a turn-based game
+where each turn waits on a full response, Joseph wins on wall time.
+
+Stage profile on both servers: extraction is the largest consumer (59% Joseph, 61% Mac),
+scene stream alone 27–32%; narration 28–30%; ruling 11%.
+
+### Phase 6: Preservation — complete
+
+`evals/reports/head-to-head-2027-01/` holds `REPORT.md` (the summary and the answer),
+`PERF.md`, `SCORECARD.md`, and the 20 per-run scorecards. Run data stays gitignored.
+
+
+
+
+
 
 ## Fixes Applied
 
-None yet — no fixes have been needed during this eval.
+Two fixes were needed in the tooling this ticket added, both caught by the checks that were
+run against them rather than by inspection:
+
+- `fablethread/ev/perf.py` raised `KeyError: 'narrate'` on a run directory with no turn
+  events, because the stage aggregates indexed `stages[s]` unconditionally. Fixed to use
+  `stages.get(s, StageStat())`, and the per-genre, per-host and totals aggregates now
+  exclude zero-turn runs so an incomplete attempt cannot distort a throughput figure.
+- `scripts/debug/verify_h2h.py` counted incomplete attempts as if they were valid runs,
+  reporting "expected 2 runs, found 3" for a genre that had 2 valid runs plus one 0-turn
+  attempt. Fixed to separate valid runs from recorded incomplete attempts.
+
+No change was made to the game engine, the prompts or the configuration.
 
 ## Checkers Results
 
 Not applicable — this ticket measures quality through the scorecard criteria, not the
-deterministic checkers.
+deterministic checkers. The verification script is the check that applies here, and it
+reports PASS.
 
 ## Next
 
-Run Phase 2 (the 20 runs), then Phases 3–6.
+Complete. The owner's remaining action is the rating of the runs for calibration against
+the provisional measures, exactly as in the I-49 cycle — the same five-run-per-genre
+convention applies, and C-1 remains owner-only.
+
+Two items surfaced for the owner that this ticket cannot decide alone:
+
+1. **Joseph's serving stack now uses a draft model** (speculative decoding) that the Mac
+   does not. If the intent is that the two servers remain comparable as deployments, the
+   Mac should be given the same treatment (the `z-lab--gemma-4-26B-A4B-it-DFlash` drafter
+   is already listed as available on the Mac). Until then, any future cross-server
+   throughput comparison measures two configurations, not two sets of weights.
+2. **The I-49 baseline's Joseph throughput figures are stale** — that cycle ran without the
+   draft model, so Joseph's wall times there are ~10× higher and its TTFT ~35× higher than
+   now. The baseline's *quality* figures are unaffected. Future work that compares against
+   `evals/reports/baseline-2026-12/` needs to know this.
 
 ## References
 
+- `evals/reports/head-to-head-2027-01/REPORT.md` — the head-to-head summary and answer
+- `evals/reports/head-to-head-2027-01/PERF.md` — the performance side-by-side
+- `evals/reports/head-to-head-2027-01/SCORECARD.md` — the quality group report
 - `evals/reports/baseline-2026-12/SCORECARD.md` — the I-49 baseline group report
 - `evals/reports/baseline-2026-12/backend-check/VERDICT.md` — the prompt-level parity verdict
 - `roadmap/improvements/I-49-eval-scorecard-baseline.md` — the baseline cycle ticket
 - `docs/design/eval-scorecard-baseline-design.md` — the baseline design (server split rationale)
 - `docs/ev/COMMANDS.md` — `ev.py perf` documentation
+

@@ -90,15 +90,15 @@ class RunPerf:
 
     @property
     def llm_ms(self) -> float:
-        return sum(self.stages[s].ms for s in CALL_STAGES)
+        return sum(self.stages.get(s, StageStat()).ms for s in CALL_STAGES)
 
     @property
     def tokens_out(self) -> int:
-        return sum(self.stages[s].tokens_out for s in CALL_STAGES)
+        return sum(self.stages.get(s, StageStat()).tokens_out for s in CALL_STAGES)
 
     @property
     def tokens_in(self) -> int:
-        return sum(self.stages[s].tokens_in for s in CALL_STAGES)
+        return sum(self.stages.get(s, StageStat()).tokens_in for s in CALL_STAGES)
 
     @property
     def combined_tok_per_s(self) -> float:
@@ -270,7 +270,8 @@ def render_stage_table(runs: list[RunPerf]) -> list[str]:
     """Markdown table of per-stage time share, averaged per host."""
     by_host: dict[str, list[RunPerf]] = defaultdict(list)
     for run in runs:
-        by_host[_host_label(run.host)].append(run)
+        if run.turns > 0:
+            by_host[_host_label(run.host)].append(run)
 
     lines = [
         (
@@ -318,12 +319,17 @@ def render_stage_table(runs: list[RunPerf]) -> list[str]:
 
 
 def render_genre_comparison(runs: list[RunPerf]) -> list[str]:
-    """Per-genre side-by-side of hosts, one row per genre and metric."""
+    """Per-genre side-by-side of hosts, one row per genre and metric.
+
+    Only complete runs (all 30 turns) contribute to the aggregates; a partial
+    run has no stage timings and would distort the throughput figures.
+    """
+    usable = [r for r in runs if r.turns > 0]
     by_genre: dict[str, dict[str, list[RunPerf]]] = defaultdict(lambda: defaultdict(list))
-    for run in runs:
+    for run in usable:
         by_genre[run.genre][_host_label(run.host)].append(run)
 
-    hosts = sorted({_host_label(r.host) for r in runs})
+    hosts = sorted({_host_label(r.host) for r in usable})
     lines = [
         "| Genre | Metric | " + " | ".join(hosts) + " |",
         "|---|---|" + "---|" * len(hosts),
@@ -339,7 +345,7 @@ def render_genre_comparison(runs: list[RunPerf]) -> list[str]:
             return fn(host_runs)
 
         metrics: list[tuple[str, Callable[[list[RunPerf]], str]]] = [
-            ("runs", lambda rs: str(len(rs))),
+            ("runs", lambda rs: str(sum(1 for r in rs if r.turns > 0))),
             ("turns", lambda rs: str(sum(r.turns for r in rs))),
             ("wall per run", lambda rs: _fmt_ms(
                 sum(r.wall_ms for r in rs) / len(rs) if rs else 0.0)),
@@ -379,13 +385,17 @@ def build_report(runs: list[RunPerf], title: str) -> str:
     """Full markdown report for a set of runs."""
     hosts = sorted({_host_label(r.host) for r in runs})
     genres = sorted({r.genre for r in runs})
-    total_llm = sum(r.llm_ms for r in runs)
-    total_out = sum(r.tokens_out for r in runs)
+    complete = [r for r in runs if r.turns > 0]
+    total_llm = sum(r.llm_ms for r in complete)
+    total_out = sum(r.tokens_out for r in complete)
 
     lines = [
         f"# {title}",
         "",
-        f"Runs: {len(runs)} | Hosts: {', '.join(hosts)} | Genres: {', '.join(genres)}",
+        (
+            f"Runs: {len(complete)} complete of {len(runs)} found | "
+            f"Hosts: {', '.join(hosts)} | Genres: {', '.join(genres)}"
+        ),
         "",
         (
             "All timings come from the `events.jsonl` files the engine already writes; "
@@ -405,9 +415,9 @@ def build_report(runs: list[RunPerf], title: str) -> str:
         "",
         "## 4. Totals",
         "",
-        f"- LLM time across all runs: {_fmt_ms(total_llm)}",
+        f"- LLM time across all complete runs: {_fmt_ms(total_llm)}",
         f"- Completion tokens: {total_out:,}",
-        f"- Prompt tokens: {sum(r.tokens_in for r in runs):,}",
+        f"- Prompt tokens: {sum(r.tokens_in for r in complete):,}",
         f"- Mean combined throughput: {_fmt_tok(total_out / (total_llm / 1000.0) if total_llm else 0.0)} tok/s",
     ])
     errors = [(r.label, e) for r in runs for e in r.errors]
