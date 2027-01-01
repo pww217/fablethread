@@ -206,9 +206,59 @@ of every turn's token cost and, per §2 above, has no measured effect on the cri
 was built for (C-2) and at most a suggestive one on relief. Whether that is the mechanic's
 failure or the instrument's blindness is Part 1's question.
 
-### 2027-01-01 — Part 1 started: C-2 audit of the no-World runs
+### 2027-01-01 — Part 1, C-2 audit complete: the measure is too lenient
 
-(In progress — quote classifications recorded below as they are made.)
+Read every C-2 evidence line in the five no-World runs (65 judged dramatic actions,
+~60 `traced=True`). Classifying the judge quotes:
+
+- **(a) NPC affective/physical reactions to the player's act** — flinches, recoils,
+  stiffens, freezes, scrambles, faces changing, "meets your aggression with a clinical
+  detachment", "registers your intensity". The clear majority; allied-ww2 is almost
+  entirely this. This is the carousel F-16 named: the world responds only to the player,
+  and only affectively. Under the PRD's letter ("a reaction, a consequence, or a changed
+  state") these pass; under the owner question embedded in the scorecard's own owner
+  section ("name one thing the world did that the player did not cause") they fail.
+- **(b) Player-action or player-dialogue restatements** — zombie T22 ("…you command,
+  forcing him to stumble along beside you"), T25 ("You yank Cody Martinez upward").
+- **(c) Mental-state-only claims** — "realizes the weight of your gaze", "begrudging
+  respect", "recognizes the absolute certainty in your eyes". Not visible traces.
+- **(d) Duplicate aftermaths** — allied-ww2 T1/T2 and T7/T8 carry identical quotes
+  counted for two different dramatic actions.
+- **(e) Genuinely independent world acts** (the strict type) — present but a minority:
+  zombie T27 mycelium surge shatters the tool, T28 tendril slam; space-western T14 hand
+  clamps the wrist, T20 Clemente validates the claim (persistent change), T26 Jeffrey
+  arrests the slide; allied-ww2 T18 intercepts the path with two men; noir T7 (weak).
+
+**Verdict on C-2 as implemented: `too lenient / conflates`.** It answers "did the narrator
+depict an NPC reacting to the dramatic action (or the player restating it)", not "did the
+world do something the player did not cause". The 86–98% scores measure narration
+liveliness, not world trace. Consequences:
+
+1. C-2 cannot arbitrate the World step's earn-test in either direction: the narrator
+   produces independent world acts on its own (they appear in no-World runs), and the
+   measure counts carousel reactions the World step never touched.
+2. The World step's actual product — advisory beat candidates (pressure/revelation/
+   complication with mechanism tags) — is looked for by **no** measure. The earn-test is
+   currently blind to the mechanic's output.
+3. A stricter measure is draftable from evidence the scorecard already carries:
+   **C-2-strict** — a trace requires, within 2 turns, (i) a persistent world-state change
+   not caused by the player (quote naming actor and change) or (ii) an NPC/environment act
+   with persistent consequence (obstacle, institutional response, physical change);
+   excluded: affective reactions, player restatements/dialogue, mental-state-only claims,
+   duplicate quotes. Report as "independent traces X of Y dramatic actions". Re-scoring
+   the existing 35 runs under it is judge calls only — no new runs.
+
+**Audit gap found:** C-5 contradiction entries carry **no judge quote** (just a
+`CONADICTION` marker), unlike every other judged value. Contradictions cannot be audited
+or owner-calibrated from preserved scorecards; a re-score or a quote fix in the scorer is
+needed before C-5 can be trusted per-item.
+
+**Part 3 sheet handed over 2027-01-01** (answerLater page, "E-22 judge calibration
+sheet"): 10 yes/no questions with player action + narration quote + judge verdict for
+each — 8 C-2 strictness borderline cases (zombie T27/T28/T22, space-western T20/T14,
+golden-piracy T2, allied-ww2 T18, noir T7), 1 C-3 relief (zombie T19-20 window), 1 C-3
+pushback (zombie T1-5 window, proxy victim). C-5 dropped from the sheet because of the
+quote gap above.
 
 ## Fixes Applied
 
