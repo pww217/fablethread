@@ -266,10 +266,18 @@ quote gap above.
 
 ## Next
 
-1. Part 2 first (computable from preserved tables + events): noise bands, decision rule,
-   World-step cost. Write results here after each step.
-2. Part 1 audit, C-2 focus (no-World runs), then C-3/C-8 spot-audit. Write verdicts here.
-3. Part 3 sheet from Part 1 borderline cases; hand to owner.
+1. ~~Part 2~~ **Done** — bands, decision rule, World-step cost in Progress above.
+2. Part 1 remainder: C-3 relief/pushback and C-8 spot-audit (the earn-case side);
+   record verdicts here.
+3. Decision needed from owner: implement **C-2-strict** in the scorer and re-score the 35
+   existing runs under it (judge calls only, no new runs). Code change to the instrument,
+   so it waits for a go-ahead.
+4. Part 3 sheet is live as an answerLater page ("E-22 judge calibration sheet"). When the
+   answers arrive, compute judge-vs-human agreement per criterion and note which measures
+   survive; the sheet does not gate anything else.
+5. Follow-ups recorded but not done: correct E-21 REPORT.md's spread example (the 100-vs-50
+   pair is zombie-survival C-3 relief, not C-2); add judge quotes to C-5 contradiction
+   entries in the scorer so contradictions become auditable.
 
 ## References
 
