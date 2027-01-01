@@ -144,6 +144,44 @@ deployments.
   verified present at every engine call site: `turn.py`, `ruling.py`, `seed.py`, `world.py`,
   `thread_sanitizer.py`, `generate_pack.py`, plus the player call in `ev/play.py`.
 
+### Phase 2: The 20 runs — started 2027-01-01T09:01:08Z
+
+Orchestration problems hit during launch, all in the harness driver rather than the
+eval system, and all resolved before the measured runs began:
+
+1. **Run-directory discovery was not scoped to the server.** The queue helper found the
+   newest `*_<pack>_30t` directory across all of `evals/runs/`, so the Joseph queue
+   attributed the Mac's directory to its own run. Joseph's first noir-1930s run was in
+   fact a complete 30-turn run (`actual_turns: 30`, rc=0) but was mislabelled INVALID
+   because the Mac's directory was still mid-run at 26 turns. Fixed by filtering on the
+   group suffix (`-path "*${SUFFIX}*"`). The wasted retry cost ~11 minutes on Joseph.
+2. **Queues died with their parent shell.** `nohup`, `setsid` and a detached supervisor
+   were all killed when the invoking shell exited — the harness reaps the whole process
+   group. `systemd-run` needs root, which is unavailable. Fix: run the supervisor as a
+   harness-managed background command, which stays alive. Two attempts died this way and
+   left partial run directories, which were deleted; the `0839` runs from the first
+   attempt were unaffected (they completed before the duplicate queues started).
+3. **An over-broad `kill` left two `ev.py play` processes running against each server
+   simultaneously** for ~1 minute, which breaks the one-run-per-server rule. Both were
+   killed and the partial directories removed. No measured run overlapped another on the
+   same server; the verification script checks this from event timestamps.
+4. **Joseph's gemma could not be unloaded.** `POST /api/v1/models/unload` returns HTTP 200
+   with the instance id, but the instance stays resident (verified: unload works for other
+   models, e.g. the embedding model evicts correctly, so the mechanism works; this
+   instance is pinned with `remaining_ttl_seconds: 3600` and the TTL does not count down
+   while requests arrive). Joseph has no SSH access and `systemd-run` is unavailable, so
+   there is no way to restart LM Studio's server remotely.
+
+   Resolution by symmetry rather than by unloading: in the I-49 baseline cycle, both
+   servers ran their games back-to-back with gemma warm (Joseph runs 2-8 minutes apart,
+   Mac runs 12-37 minutes apart), so a warm gemma is the established condition on both
+   sides and is baked into the I-49 baseline numbers. The Mac's gemma was warmed with a
+   single throwaway request so that **both** servers start warm. Recorded as a deviation
+   from the goal's literal "game models unloaded before the first run starts", with the
+   reason: the requirement cannot be met on Joseph through the available API, and the
+   alternative (a cold Joseph against a warm Mac) would have been a worse asymmetry.
+
+
 ## Fixes Applied
 
 None yet — no fixes have been needed during this eval.
