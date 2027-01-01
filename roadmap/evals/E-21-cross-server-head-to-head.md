@@ -265,6 +265,14 @@ Two further corrections from the same verification:
   records (2026-12-31) state Joseph ran with speculative decoding engaged throughout that
   cycle. They mislabel the mechanism as MTP; it is an external draft model — Gemma 4 has no
   built-in MTP head, Qwen4 does.
+- Follow-up (owner asked, same day): the `-mtp` suffix on estate gemma builds is a real MTP
+  head, but **not native to the base Gemma 4 weights** — Google ships it as a separate
+  `google/gemma-4-26B-A4B-it-assistant` checkpoint (~0.42B, "Lightning MTP" per the
+  mlx-works/Jundot model cards). Community builds merge it in
+  (`mlx-works/gemma-4-26B-A4B-it-oQ4e-mtp`, the live-play model — the "oQ4e + MTP head"
+  note in `docs/findings/core-gameplay-loop.md` is accurate); Joseph's drafter is that same
+  assistant exported as a GGUF. The original wording stands: no built-in head, Qwen4
+  excepted.
 
 Consequences, as corrected:
 
@@ -450,8 +458,8 @@ be updated. Validation, then corrections:
   `draft_model: superbonyx/gemma-4-26B-A4B-it-qat-assistant-MTP-Q8_0.gguf/...` with
   draft-token counts — classic **external draft-model** speculation via LM Studio. "MTP" is
   only part of the drafter's filename. Joseph's drafter quantization: **Q8_0** (via
-  `/api/v0/models`). Gemma 4 has **no built-in MTP head** (Qwen4 does), so no gemma
-  deployment on this estate is MTP-based.
+  `/api/v0/models`). Gemma 4 has **no built-in MTP head** (Qwen4 does); the gemma eval
+  deployments are not MTP-based (the `-mtp` build nuance: follow-up bullet below).
 - oMLX's `/v1/chat/completions` carries **no `draft_model` field even with DFlash on**
   (probe against the screenshot-confirmed configuration). The Mac's DFlash bf16 drafter
   (`z-lab/gemma-4-26B-A4B-it-DFlash`, quantize off) has been on since 2026-12-30: the
@@ -468,6 +476,10 @@ be updated. Validation, then corrections:
 - The I-49 cycle's own 2026-12-31 analysis (this ticket's history and I-49's log) had
   already attributed the variability to prefix-cache reuse and contention, with zombie run A
   (461 ms TTFT, ~120 tok/s) running at E-21 speed on 2026-12-30.
+- Follow-up, same day (owner asked): verified what the `-mtp` suffix on estate gemma builds
+  denotes — an MTP head merged from the separate `google/gemma-4-26B-A4B-it-assistant`
+  checkpoint, not native to the base weights; `docs/findings/core-gameplay-loop.md` needs no
+  change. Detail in the Phase 2 observation section above.
 
 **What was corrected:**
 
