@@ -172,6 +172,20 @@ ev.py scorecard --group DIR [--group DIR ...] [--compare DIR [--compare DIR ...]
 
 The judge is the model recorded in each run's `run-meta.yaml`, so a run is judged by the model that wrote it. `--host` and `--model` override that. A run whose metadata lacks them (every run older than this change) needs both flags. `--group` and `--compare` may each be repeated, because runs on either side of midnight, or on different servers, land in different group directories.
 
+## Perf — performance report for runs
+
+```bash
+# Single run
+ev.py perf --save-dir evals/runs/<group>/<run>
+
+# One or more groups, written to a file
+ev.py perf --group DIR [--group DIR ...] [--report PATH] [--title TEXT]
+```
+
+Extracts the timing and token counters the engine already writes to `events.jsonl` into a markdown report: tokens/sec per stage (narrate, ruling, extract), time-to-first-token distribution, slowest turns, wall time per run, and a per-genre side-by-side when the runs span two servers.
+
+The source fields are `total_ms`, `tokens_in`, `tokens_out` per stage, `narrate.first_token_ms`, and the per-stream detail under `extract.streams`. Two caveats: `total_ms` is client-measured and bundles network, server queueing, prefill and decode, so only narration has a prefill/decode boundary; and the turn event's top-level `record` and `scene` keys mirror the extract sub-streams rather than adding to them, so they are not counted twice.
+
 ## Audit commands (specialized)
 
 | Command | What it does |

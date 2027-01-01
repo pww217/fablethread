@@ -59,6 +59,7 @@
 | `fablethread/ev/prompt_eval.py` | Fast prompt testing: dump (render only), call (render + LLM + check); `call` accepts `--host URL` and `--model NAME` overrides |
 | `fablethread/ev/scorecard.py` | Scorecard command: per-run `scorecard.md` and group `SCORECARD.md` from events.jsonl + state.yaml + run-meta.yaml. Criteria C-2..C-8 (world trace, relief/pushback, thread pickup, consistency, rhythm, hook payoff) judged by the run's own model via `LLMJudge`; defect-signal section runs the deterministic checkers as failed-turn counts. No pass rates |
 | `fablethread/ev/scorecard_lexicon.py` | Dramatic-action word list for C-2 and C-7 (`DRAMATIC_ACTION_PATTERNS`, `is_dramatic_action()`) |
+| `fablethread/ev/perf.py` | Perf command: per-run and per-genre performance report from events.jsonl (tok/s by stage, TTFT distribution, slowest turns, wall time) |
 | `fablethread/ev/scenario.py` | YAML scenario loader: Scenario, TurnAssert dataclasses |
 | `fablethread/ev/__init__.py` | CLI dispatch: lazy import of subcommands |
 | `fablethread/ev/checkers/` | Checker framework: @register_checker, 42 deterministic + 4 LLM checkers |

@@ -74,7 +74,7 @@ def main() -> None:
     flags, args = _strip_flags(args)
     if not args:
        print("Error: no command specified.", file=sys.stderr)
-       print("Commands: summary, timing, turn, prompt, deltas, mechanics, state, diff, trace, search, play, check, eval, init, status, state-history, active-conditions, npc-ghosting, storyteller-audit, sanitizer, thread-audit, ruling-audit, compat, beats, rolls, convergence, phase-transitions, warnings, prompt-sizes, prompt-eval, scorecard", file=sys.stderr)
+       print("Commands: summary, timing, turn, prompt, deltas, mechanics, state, diff, trace, search, play, check, eval, init, status, state-history, active-conditions, npc-ghosting, storyteller-audit, sanitizer, thread-audit, ruling-audit, compat, beats, rolls, convergence, phase-transitions, warnings, prompt-sizes, prompt-eval, scorecard, perf", file=sys.stderr)
        print("\nUsage: .venv/bin/python scripts/debug/ev.py <command> [args...]", file=sys.stderr)
        sys.exit(1)
 
@@ -86,20 +86,20 @@ def main() -> None:
     turn_file: Path | None = None
 
     # Auto-detect events.jsonl from --save-dir when no positional events path given
-    if cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard") and "save-dir" in flags and not (len(args) > 1 and (args[-1].endswith(".jsonl") or args[-1].startswith("saves/"))):
+    if cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard", "perf") and "save-dir" in flags and not (len(args) > 1 and (args[-1].endswith(".jsonl") or args[-1].startswith("saves/"))):
         turn_file = Path(str(flags["save-dir"])) / "events.jsonl"
 
     # Skip events path extraction for commands that don't need pre-loaded events
-    elif cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard") and len(args) > 1 and args[-1].startswith("saves/"):
+    elif cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard", "perf") and len(args) > 1 and args[-1].startswith("saves/"):
         candidate = Path(args[-1])
         if candidate.is_dir():
             turn_file = candidate / "events.jsonl"
         else:
             turn_file = candidate
         args = args[:-1]
-    elif cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard") and "save-dir" in flags:
+    elif cmd not in ("play", "prompt-eval", "init", "eval", "status", "check", "scorecard", "perf") and "save-dir" in flags:
         turn_file = Path(str(flags["save-dir"])) / "events.jsonl"
-    elif cmd in ("play", "prompt-eval", "init", "eval", "status", "personas", "scorecard"):
+    elif cmd in ("play", "prompt-eval", "init", "eval", "status", "personas", "scorecard", "perf"):
         # play writes events; prompt-eval renders/calls; eval subcommands load events themselves; init creates new sessions; status reads state directly; personas needs no events; scorecard loads its own runs
         pass
     elif cmd == "check":
@@ -121,7 +121,7 @@ def main() -> None:
         sys.exit(1)
 
     # Skip loading events for commands that don't need them
-    skip_events = cmd in ("play", "init", "status", "help", "prompt-eval", "eval", "personas", "scorecard")
+    skip_events = cmd in ("play", "init", "status", "help", "prompt-eval", "eval", "personas", "scorecard", "perf")
     # Also skip for check --list (checker list doesn't need data)
     if cmd == "check" and "list" in flags:
         skip_events = True
@@ -131,7 +131,7 @@ def main() -> None:
     match cmd:
         case "help":
             print(__doc__.strip() if __doc__ else "ev.py — Debug CLI for CCYA events.jsonl")
-            print("\nCommands: summary, timing, turn, prompt, deltas, mechanics, state, diff, trace, search, play, check, eval, state-history, active-conditions, npc-ghosting, storyteller-audit, sanitizer, thread-audit, ruling-audit, compat, beats, rolls, convergence, phase-transitions, warnings, prompt-sizes, prompt-eval, scorecard")
+            print("\nCommands: summary, timing, turn, prompt, deltas, mechanics, state, diff, trace, search, play, check, eval, state-history, active-conditions, npc-ghosting, storyteller-audit, sanitizer, thread-audit, ruling-audit, compat, beats, rolls, convergence, phase-transitions, warnings, prompt-sizes, prompt-eval, scorecard, perf")
             sys.exit(0)
         case "summary":
             from fablethread.ev.inspect import cmd_summary
@@ -161,6 +161,9 @@ def main() -> None:
         case "scorecard":
             from fablethread.ev.scorecard import cmd_scorecard
             cmd_scorecard(flags, raw_args)
+        case "perf":
+            from fablethread.ev.perf import cmd_perf
+            cmd_perf(flags, raw_args)
         case "prompt":
             if len(args) < 3:
                 print("Usage: ev.py prompt TURN STREAM [--field FIELD] [--system] [--from-events] --save-dir DIR", file=sys.stderr)
