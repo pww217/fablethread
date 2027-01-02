@@ -1,6 +1,6 @@
 ---
 title: "PRD criteria deep-dive: per-criterion mechanics-vs-evidence analysis plus severity integrity"
-status: active
+status: done
 urgency: 3
 size: medium
 created: 2027-01-02
@@ -66,6 +66,30 @@ Subjective verdicts explicitly marked as agent judgment.
 
 ## Progress
 
+### 2027-01-02 — Reports in; integrated; two factual corrections
+
+- All five analyst deliverables returned (read-only, no inference, no files written by
+  analysts) and are preserved verbatim under
+  `evals/reports/criteria-deep-dive-2027-01/analysis/`. Integrated report:
+  `evals/reports/criteria-deep-dive-2027-01/REPORT.md` — verdicts at a glance, severity
+  section answering the owner's hypothesis, per-criterion sections, cross-cutting findings,
+  ranked cheapest-next-instruments, staleness list.
+- **Verification (lead):** roll-band distribution re-verified (44.3% struggle, 62 dirs /
+  1,218 rolls — matches the analyst's 43.0% on the 50-run cycle); column-shift bug confirmed
+  in code and fixed (`scorecard.py` means-table cells reordered to the header; stub-tested);
+  golden-piracy C-4 ablation delta (−50.0 pp vs ±35 pp band) confirmed against the preserved
+  SCORECARD and E-22's text. Passed through with method documented in `analysis/`: the C-3
+  scene-end recomposition, the 57.8% thread-advance violation rate, the model-ism/roster
+  probes, the Appendix-B reconstruction.
+- **Correction recorded in E-22:** the ablation sweep skipped the C-4 column; "no delta
+  survives" was overstated (n=1-vs-n=1 caveat stands).
+- Headline verdicts (agent judgment, marked as such in the report): C-2 v1, C-3, C-5, C-8
+  do not earn their keep as written; C-4 is an honest signal measuring the wrong construct;
+  C-7 earns keep only as a texture indicator (Appendix B never calibrated); C-1/C-6 unmeasured
+  by design with cheap restated proxies available; severity hypothesis not supported as
+  stated — structural softening (no band→state commitment, record-rule violations, world-step
+  recovery instruction) is the real drama-killer.
+
 ### 2027-01-02 — Ticket opened; analysts dispatched
 
 - Five analyst sessions dispatched (local MLX, low variant, read-only, no endpoint
@@ -81,10 +105,18 @@ Subjective verdicts explicitly marked as agent judgment.
 
 ## Next
 
-- Collect analyst reports; verify citations against source (spot-check run paths,
-  scorecard rows, code references).
-- Integrate REPORT.md; apply lead judgment; mark subjective verdicts.
-- Commit + push; update this ticket and the E-22 cross-reference.
+Done for this cycle. Follow-ups that need an owner decision, not agent initiative:
+
+- Authorize the v2 re-score (the only path to a real C-2 number) — needs go-ahead plus an
+  endpoint-free check; Joseph was down at write time.
+- The ~15–20 min owner session (debrief): the only path to C-1 recall, C-4/C-6 ratings,
+  C-3(b) exit latency, and C-7 shape.
+- Offline instrument backlog (REPORT.md "Cheapest next instruments"): band_state_consistency
+  checker; Appendix B C-7 calibration; duplicate-dossier/rename audit; C-6 banned-word
+  checker; C-1 roster audit; surface dshift/near-miss rates. None started — each is a new
+  change and wants its own ticket.
+- PRD reconciliation pass (stale instruments advertised after cancellation/swap) — PRD
+  wording is not ours to change unasked.
 
 ## References
 

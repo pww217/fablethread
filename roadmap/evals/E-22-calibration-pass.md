@@ -278,6 +278,18 @@ quote gap above.
   first launch (20:05) was a no-op — the discovery step read `run-meta.yaml` at group level
   instead of run level and found zero runs; no data was touched, lists regenerated and
   relaunched.
+
+### 2027-01-02 — Correction: the ablation sweep skipped the C-4 column
+
+The "no delta survives" paragraph above enumerates C-2/C-3/C-8 deltas but never evaluated
+C-4. The preserved I-49 side-by-side (`evals/reports/baseline-2026-12/SCORECARD.md:43`)
+shows golden-piracy C-4 −50.0 pp (100.0 → 50.0), which exceeds this ticket's ±35 pp C-4
+band. Both sides are n=1 (the baseline genre mean rests on one measured run; 0251 created
+zero threads and is excluded), so it stays suggestive at best — but the earlier flat claim
+that no World-off ablation delta survives was overstated. Related: the side-by-side table
+has no C-5 or C-7 column, so "the World step doesn't affect consistency / convergence /
+rhythm" was never tested either. Found by the E-23 criteria deep-dive; the group-report
+column-shift bug it surfaced is fixed in `scorecard.py` (see E-23).
 - On batch completion: build the v2 group reports as NEW files (preserved v1 `SCORECARD.md`
   stay), compute the v2 world-on vs world-off earn-test comparison and the v2 C-2
   distribution, and set the † bars from those distributions instead of placeholders.
