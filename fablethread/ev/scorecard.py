@@ -1187,10 +1187,19 @@ def build_group_report(
     genres = sorted({_genre_of(run) for _d, run, _m in baseline_runs})
     for genre in genres:
         genre_measures = [m for _d, run, m in baseline_runs if _genre_of(run) == genre]
+        # Header order is C-2, relief, pushback, C-4, C-5, storms, calms, C-8,
+        # but SIDE_BY_SIDE_COLUMNS ends with C-8 — emit its cell last so the
+        # means rows align with the header (E-23: before this fix, C-8/C-5/
+        # storms/calms were shifted one column left in the means table).
         cells = [genre]
+        c8_cell = "not measured"
         for _label, cid, key in SIDE_BY_SIDE_COLUMNS:
             mean = _mean([_measure_value(m, cid, key) for m in genre_measures])
-            cells.append("not measured" if mean is None else _fmt_rate(mean))
+            cell = "not measured" if mean is None else _fmt_rate(mean)
+            if cid == "C-8":
+                c8_cell = cell
+            else:
+                cells.append(cell)
         c5_vals = [m.get("C-5", {}).get("contradictions") for m in genre_measures
                    if isinstance(m.get("C-5"), dict) and m["C-5"].get("checked")]
         cells.append(str(sum(c5_vals)) if c5_vals else "not measured")
@@ -1200,6 +1209,7 @@ def build_group_report(
         c7_calms = [m["C-7"].get("calms") for m in genre_measures
                     if isinstance(m.get("C-7"), dict) and isinstance(m["C-7"].get("calms"), int)]
         cells.append(str(sum(c7_calms)) if c7_calms else "not measured")
+        cells.append(c8_cell)
         lines.append("| " + " | ".join(cells) + " |")
     lines.append("")
 
